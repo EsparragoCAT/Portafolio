@@ -10,6 +10,7 @@
      Opciones por URL:
        ?fps=30          cuadros por segundo (por defecto 30, como el stream)
        ?calidad=baja    menos resolución interna y sin bloom (PC justa)
+       ?maxalto=720     alto máximo al que se dibuja por dentro (Meld abre la capa a 1080 aunque el stream sea 720p)
        ?mov=0           cámara quieta (por defecto se mece muy despacio)
        ?scan=0          sin líneas de scan
        ?canal=tucanal   el chat de Twitch aparece en la pantalla de comunicaciones y cada alerta pinta la nave de su color
@@ -110,7 +111,10 @@ function logo(color, h) {
 
 /* ================= escena ================= */
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
-renderer.setPixelRatio(BAJA ? .75 : Math.min(devicePixelRatio || 1, 1));
+// nunca dibuja más alto que el stream: Meld abre las capas de navegador a 1920×1080 aunque el stream salga a 720p
+const MAXALTO = Math.max(240, +opt('maxalto', 720) || 720);
+const escalaRender = () => Math.min(devicePixelRatio || 1, 1, MAXALTO / Math.max(1, innerHeight)) * (BAJA ? .75 : 1);
+renderer.setPixelRatio(escalaRender());
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = .95;
@@ -1084,6 +1088,7 @@ for (const b of brillos) if (dron.children.some((c) => c.material === b.m && c.s
 /* ================= animación ================= */
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setPixelRatio(escalaRender()); composer.setPixelRatio(escalaRender());
   renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
 });
 // precompila los materiales con y sin las sirenas: así la primera raid no traba la escena
@@ -1102,6 +1107,7 @@ function neon(ms) {
 // ?stats=1 muestra cuadros por segundo, ms de CPU por cuadro y llamadas de dibujo
 const stats = opt('stats') ? Object.assign(document.body.appendChild(document.createElement('div')), { style: 'position:absolute;left:8px;top:8px;font:500 14px var(--mono);color:#0CEE00;background:#000a;padding:4px 8px;z-index:9' }) : null;
 let sN = 0, sMs = 0, sT = 0;
+const GPU_NOMBRE = (() => { try { const gl = renderer.getContext(), e = gl.getExtension('WEBGL_debug_renderer_info'); return e ? String(gl.getParameter(e.UNMASKED_RENDERER_WEBGL)).replace(/^ANGLE \((.*)\)$/, '$1').slice(0, 60) : '?'; } catch (err) { return '?'; } })();
 const tmpV = new THREE.Vector3();
 function frame(now) {
   requestAnimationFrame(frame);
@@ -1214,7 +1220,7 @@ function frame(now) {
   }
   renderer.info.reset();
   composer.render();
-  if (stats) { sN++; sMs += performance.now() - now; if (t - sT > 1) { stats.textContent = `${(sN / (t - sT)).toFixed(0)} fps · ${(sMs / sN).toFixed(1)} ms CPU · ${renderer.info.render.calls} draws · ${(renderer.info.render.triangles / 1000).toFixed(0)}k tris`; sN = 0; sMs = 0; sT = t; } }
+  if (stats) { sN++; sMs += performance.now() - now; if (t - sT > 1) { stats.textContent = `${(sN / (t - sT)).toFixed(0)} fps · ${(sMs / sN).toFixed(1)} ms CPU · ${renderer.info.render.calls} draws · ${(renderer.info.render.triangles / 1000).toFixed(0)}k tris · ${innerWidth}×${innerHeight} → ${Math.round(innerWidth * escalaRender())}×${Math.round(innerHeight * escalaRender())} · ${GPU_NOMBRE}`; sN = 0; sMs = 0; sT = t; } }
 }
 requestAnimationFrame(frame);
 if (opt('boot', '1') === '0') document.getElementById('boot').remove(); else setTimeout(() => document.getElementById('boot').classList.add('fuera'), 300);
