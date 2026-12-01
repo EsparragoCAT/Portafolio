@@ -2,9 +2,14 @@
    - Chat de Twitch por IRC anónimo (no hace falta login): mensajes, subs, regalos, bits y raids.
    - Follows por EventSub, solo si la URL trae ?cid= (Client ID) y ?token= (se consiguen en el panel).
    - Pruebas: ?demo=1 repite eventos de ejemplo; el panel manda pruebas por postMessage;
-     en tu propio chat, "!test" o "!test sub|gift|giftbomb|bits|raid|follow" dispara una alerta (solo vos o mods). */
+     en tu propio chat, "!test" o "!test sub|gift|giftbomb|bits|raid|follow" dispara una alerta (solo vos o mods).
+   - Puntos del canal: con el mismo token (permiso channel:read:redemptions) llega un evento 'canje' por cada recompensa
+     canjeada: { titulo, name, text, costo }. "!canje luces" (o hablar, color rojo, gato, flota, alerta, chispas, agua)
+     simula uno, y "!callar" corta la voz de la nave (solo vos o mods). */
 window.CAT = (function () {
   const q = new URLSearchParams(location.search);
+  // lo que va después del # (token, clave de Dragetube) también cuenta, y no sale de la PC: el servidor nunca lo recibe
+  new URLSearchParams(location.hash.replace(/^#/, '')).forEach((v, k) => q.set(k, v));
   const opt = (k, d) => (q.has(k) && q.get(k) !== '' ? q.get(k) : d);
   const subs = {};
   const on = (type, fn) => { (subs[type] = subs[type] || []).push(fn); };
@@ -46,6 +51,9 @@ window.CAT = (function () {
       const boss = badges.includes('broadcaster') || badges.includes('moderator');
       const cmd = text.trim().toLowerCase().match(/^!test(?:\s+(\w+))?$/);
       if (boss && cmd) { emit('alert', demo(cmd[1] || 'sub')); return; }
+      const cj = text.trim().match(/^!canje\s+(\S+)(?:\s+(.+))?$/i);
+      if (boss && cj) { emit('canje', demoCanje(cj[1].toLowerCase(), cj[2])); return; }
+      if (boss && /^!(callar|silencio|skip)(\s|$)/i.test(text.trim())) { emit('callar', {}); return; }
       emit('chat', msg);
       if (msg.bits) emit('alert', { type: 'bits', name: msg.name, amount: msg.bits, text: text.replace(/\b[a-z]+\d+\b/gi, '').trim() });
       return;
@@ -88,28 +96,42 @@ window.CAT = (function () {
     ws.onclose = () => { emit('status', 'reconectando…'); setTimeout(() => connectChat(channel), retry); retry = Math.min(retry * 2, 30000); };
   }
 
-  /* ---------- follows (EventSub) ---------- */
-  async function connectFollows(cid, token) {
+  /* ---------- follows y puntos del canal (EventSub) ----------
+     Solo se suscribe a lo que la página escucha (Twitch permite 3 conexiones por token: alertas, barra y la nave). */
+  async function connectEventSub(cid, token) {
     const H = { 'Client-Id': cid, Authorization: 'Bearer ' + token };
     let uid;
     try {
       const r = await fetch('https://api.twitch.tv/helix/users', { headers: H });
       if (!r.ok) throw new Error(r.status);
       uid = (await r.json()).data[0].id;
-    } catch (e) { emit('status', 'follows: token inválido o vencido'); return; }
+    } catch (e) { emit('status', 'twitch: token inválido o vencido'); return; }
+    const quiero = [];
+    if (subs.alert) quiero.push(['channel.follow', '2', { broadcaster_user_id: uid, moderator_user_id: uid }, 'follows']);
+    if (subs.canje) quiero.push(['channel.channel_points_custom_reward_redemption.add', '1', { broadcaster_user_id: uid }, 'puntos del canal']);
+    if (!quiero.length) return;
     const open = (url) => {
       const es = new WebSocket(url);
       es.onmessage = async (e) => {
         const m = JSON.parse(e.data), kind = m.metadata && m.metadata.message_type;
         if (kind === 'session_welcome') {
           if (url !== 'wss://eventsub.wss.twitch.tv/ws') return; // reconexión: las suscripciones siguen
-          await fetch('https://api.twitch.tv/helix/eventsub/subscriptions', {
-            method: 'POST', headers: { ...H, 'Content-Type': 'application/json' },
-            body: JSON.stringify({ type: 'channel.follow', version: '2', condition: { broadcaster_user_id: uid, moderator_user_id: uid }, transport: { method: 'websocket', session_id: m.payload.session.id } })
-          });
-          emit('status', 'follows conectados');
-        } else if (kind === 'notification' && m.payload.subscription.type === 'channel.follow') {
-          emit('alert', { type: 'follow', name: m.payload.event.user_name });
+          const ok = [], mal = [];
+          for (const [type, version, condition, nombre] of quiero) {
+            const r = await fetch('https://api.twitch.tv/helix/eventsub/subscriptions', {
+              method: 'POST', headers: { ...H, 'Content-Type': 'application/json' },
+              body: JSON.stringify({ type, version, condition, transport: { method: 'websocket', session_id: m.payload.session.id } })
+            }).catch(() => null);
+            (r && r.ok ? ok : mal).push(nombre);
+          }
+          if (ok.length) emit('status', ok.join(' y ') + ' conectados');
+          if (mal.length) emit('status', mal.join(' y ') + ': sin permiso (volvé a tocar Conectar en el panel)');
+        } else if (kind === 'notification') {
+          const ty = m.payload.subscription.type, ev = m.payload.event;
+          if (ty === 'channel.follow') emit('alert', { type: 'follow', name: ev.user_name });
+          else if (ty.startsWith('channel.channel_points_custom_reward_redemption')) {
+            emit('canje', { titulo: ev.reward.title, id: ev.reward.id, costo: ev.reward.cost, name: ev.user_name, text: ev.user_input || '' });
+          }
         } else if (kind === 'session_reconnect') {
           open(m.payload.session.reconnect_url);
           setTimeout(() => es.close(), 1000);
@@ -134,6 +156,17 @@ window.CAT = (function () {
       default: return { type: 'sub', name: n, months: 6, tier: 'Nivel 1', text: 'Seis meses con el gato' };
     }
   }
+  // canjes de prueba: el título es el que tendría la recompensa en Twitch
+  const CANJES = {
+    hablar: ['Hablale a la nave', 'Hola Orion, ¿cómo viene la nave hoy?'], luces: ['Apagar las luces', ''],
+    color: ['Pintar la nave', 'violeta'], gato: ['Acariciar al dron gato', ''], flota: ['Llamar a la flota', ''],
+    alerta: ['Alerta roja', ''], chispas: ['Lluvia de chispas', ''], agua: ['Hidratate, Orion', '']
+  };
+  function demoCanje(kind, text) {
+    if (!kind) kind = pick(Object.keys(CANJES));
+    const c = CANJES[kind];
+    return { titulo: c ? c[0] : kind, name: pick(NAMES), text: text || (c ? c[1] : ''), costo: 500 };
+  }
   const DEMO_CHAT = [
     'Hola gente, llegué justo', 'ese mod está buenísimo', 'CAT CAT CAT', '¿Qué versión de Minecraft es?',
     'jajaja no puede ser', 'el diseño del overlay 🔥', 'GG', '¿Cuándo sale CATStage?'
@@ -147,6 +180,7 @@ window.CAT = (function () {
     const d = e.data || {};
     if (d.cat === 'alert') emit('alert', demo(d.kind));
     else if (d.cat === 'chat') emit('chat', demoChat());
+    else if (d.cat === 'canje') emit('canje', demoCanje(d.kind, d.text));
   });
 
   /* ---------- texto con emotes ---------- */
@@ -274,12 +308,14 @@ window.CAT = (function () {
       let k = 0;
       if (subs.alert) setInterval(() => emit('alert', demo(kinds[k++ % kinds.length])), every);
       if (subs.chat) setInterval(() => emit('chat', demoChat()), 1600);
+      const ck = Object.keys(CANJES); let j = 0;
+      if (subs.canje) setInterval(() => emit('canje', demoCanje(ck[j++ % ck.length])), every * 2.4);
       emit('status', 'modo demo');
       return;
     }
     if (chat) connectChat(opt('canal'));
-    if (opt('cid') && opt('token')) connectFollows(opt('cid'), opt('token'));
+    if (opt('cid') && opt('token')) connectEventSub(opt('cid'), opt('token'));
   }
 
-  return { opt, on, emit, esc, start, demo, demoChat, renderText, blip, play, preload, say, userMsg, spanishVoice, _parse: (l) => { handle(parseLine(l)); } };
+  return { opt, on, emit, esc, start, demo, demoChat, demoCanje, renderText, blip, play, preload, say, userMsg, spanishVoice, _parse: (l) => { handle(parseLine(l)); } };
 })();
