@@ -267,27 +267,35 @@ window.CAT = (function () {
       setTimeout(done, 30000);
     });
   }
+  // devuelve false si Google no respondió (sin internet, bloqueado): así "auto" puede pasar a las voces de Windows
   async function sayGoogle(text) {
     // el servicio acepta hasta ~200 letras por pedido: se parte por frases
     const parts = text.match(/[^.!?¡¿,;]{1,180}[.!?,;]?/g) || [text];
+    let sono = false;
     for (const part of parts) {
-      await new Promise((res) => {
+      const ok = await new Promise((res) => {
         const a = new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=es&ttsspeed=' + (+opt('ttsvel', 1) < 0.9 ? '0.24' : '1') + '&q=' + encodeURIComponent(part.trim()));
         a.volume = Math.min(1, +opt('ttsvol', 100) / 100);
         a.playbackRate = Math.max(0.8, Math.min(1.5, +opt('ttsvel', 1)));
-        a.onended = res; a.onerror = res; a.play().catch(res);
-        setTimeout(res, 20000);
+        let empezo = false; a.onplaying = () => { empezo = true; };
+        a.onended = () => res(true); a.onerror = () => res(empezo); a.play().catch(() => res(false));
+        setTimeout(() => res(empezo), 20000);
       });
+      if (!ok && !sono) return false;
+      sono = sono || ok;
     }
+    return true;
   }
   // dice el texto y avisa cuando termina (para que la alerta no se cierre a mitad de frase)
-  function say(text, type) {
-    if (!ttsOn() || (type && !ttsTypes().has(type))) return Promise.resolve();
-    text = cleanText(text); if (!text) return Promise.resolve();
-    const motor = opt('ttsmotor', 'auto'), voice = motor !== 'google' ? spanishVoice() : null;
-    if (voice && motor !== 'google') return sayBrowser(text, voice);
-    if (motor === 'navegador') return Promise.resolve();
-    return sayGoogle(text);
+  /* Google primero: es audio de la página, así que sale por la capa del navegador y entra al stream.
+     Las voces de Windows suenan directo en la PC, por fuera de Meld: no llegan al stream (y Meld no las controla). */
+  async function say(text, type) {
+    if (!ttsOn() || (type && !ttsTypes().has(type))) return;
+    text = cleanText(text); if (!text) return;
+    const motor = opt('ttsmotor', 'auto');
+    if (motor === 'navegador') { const v = spanishVoice(); if (v) await sayBrowser(text, v); return; }
+    const ok = await sayGoogle(text);
+    if (!ok && motor === 'auto') { const v = spanishVoice(); if (v) await sayBrowser(text, v); }
   }
   const userMsg = (s) => { const m = cleanText(s); const max = +opt('ttsmax', 180); return m.length > max ? m.slice(0, max) + '…' : m; };
 

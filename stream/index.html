@@ -2,6 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<!-- sin "referer": la voz de Google rechaza los pedidos que dicen de qué página vienen -->
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CAT Stream</title>
 <link rel="icon" href="assets/favicon-64.png">
@@ -91,8 +93,8 @@
     <div class="campos">
       <label class="check"><input type="checkbox" id="tts"> Voz activada</label>
       <label class="campo"><span>Motor</span><select id="ttsmotor">
-        <option value="auto">Automático (Windows si hay voz en español, si no Google)</option>
-        <option value="navegador">Solo voces de Windows</option>
+        <option value="auto">Automático (Google, que sale en el stream; si falla, Windows)</option>
+        <option value="navegador">Solo voces de Windows (suenan en tu PC, no en el stream)</option>
         <option value="google">Solo Google</option></select></label>
       <label class="campo rango"><span>Volumen de la voz: <output id="ttsvol-o"></output></span><input type="range" id="ttsvol" min="0" max="100" step="5"></label>
       <label class="campo rango"><span>Velocidad: <output id="ttsvel-o"></output></span><input type="range" id="ttsvel" min="0.7" max="1.5" step="0.05"></label>
@@ -425,7 +427,8 @@
   $('#ttsprobar').addEventListener('click', () => {
     const text = $('#ttstexto').value.trim(), st = $('#tts-estado');
     if (!text) return;
-    const v = T.motor !== 'google' ? esVoice() : null;
+    // igual que en las alertas: "auto" usa Google (sale en el stream) y Windows solo si se elige
+    const v = T.motor === 'navegador' ? esVoice() : null;
     if (v) {
       const u = new SpeechSynthesisUtterance(text); u.voice = v; u.lang = v.lang; u.rate = T.vel; u.volume = T.vol / 100;
       speechSynthesis.cancel(); speechSynthesis.speak(u);

@@ -2,6 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<!-- sin "referer": la voz de Google rechaza los pedidos que dicen de qué página vienen -->
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CAT · Alertas</title>
 <link rel="stylesheet" href="assets/cat-stream.css">
@@ -221,9 +223,20 @@
   };
   const allowed = new Set(CAT.opt('tipos', 'follow,sub,gift,giftbomb,bits,raid').split(','));
 
+  /* Meld deja corriendo las copias de esta capa que no están en pantalla (la de otra escena, o la oculta), aunque no
+     las dibuja. La voz usa las voces de Windows, que suenan directo por los parlantes: cada copia hablaba por su
+     lado y se escuchaba doble. Ahora solo atiende alertas y canjes la copia que se está dibujando. */
+  let ultimoCuadro = performance.now(), despierta = -1e9;
+  (function latir() {
+    const p = performance.now(); if (p - ultimoCuadro > 1500) despierta = p; ultimoCuadro = p;
+    requestAnimationFrame(latir);
+  })();
+  const alAire = () => performance.now() - ultimoCuadro < 1500 && performance.now() - despierta > 1000;
+
   const queue = [];
   let busy = false;
   CAT.on('alert', (e) => {
+    if (!alAire()) return;
     if (!allowed.has(e.type) || !(KIND[e.type] || e.type === 'raid')) return;
     if (e.type === 'bits' && e.amount < +CAT.opt('minbits', 1)) return;
     queue.push(e); next();
@@ -374,15 +387,12 @@
   /* ---------- canjes de puntos: voz de la IA y Orion ----------
      Esta capa está al aire en todas las escenas; la nave no (Meld la congela fuera de su escena). Por eso la voz de
      CAT·OS y las reacciones de Orion en Dragetube salen de acá, al instante. La nave hace sus efectos aparte.
-     Si esta capa estuvo congelada (una copia en una escena que no está al aire), los canjes que se acumularon
-     no se repiten al volver: ya sonaron en la otra. ?vozcanje=nave lo apaga (la voz vuelve a salir de la nave). */
+     Igual que las alertas, solo lo atiende la copia que está en pantalla (si no, la voz sonaba una vez por copia).
+     ?vozcanje=nave lo apaga (la voz vuelve a salir de la nave). */
   if (CAT.opt('vozcanje', 'alertas') !== 'nave' && window.Canjes) {
-    let latido = Date.now(), despierta = 0;
-    setInterval(() => { const n = Date.now(); if (n - latido > 1500) despierta = n; latido = n; }, 500);
-    const dormida = () => Date.now() - latido > 1500 || Date.now() - despierta < 1000;
     const IA = window.NaveIA;
     CAT.on('canje', (c) => {
-      if (!c || !c.titulo || dormida()) return;
+      if (!c || !c.titulo || !alAire()) return;
       const L = Canjes.leer(c);
       Canjes.orion(L, { apagon: Math.max(5, +CAT.opt('apagon', 25)) });
       if (L.kind === 'gato') CAT.blip([[740, 0, .12], [990, .1, .1], [1320, .19, .22]], 'triangle', .07);
