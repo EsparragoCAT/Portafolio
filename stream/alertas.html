@@ -73,14 +73,14 @@
   /* ================= raid: te hackean la pantalla ================= */
   #hack { position: absolute; inset: 0; display: none; overflow: hidden; --rojo: #ff2d2d; }
   #hack.on { display: block; }
-  .h-tinte { position: absolute; inset: 0; background: rgba(255, 30, 30, .16); mix-blend-mode: screen; animation: h-flick .12s steps(2) infinite; }
+  .h-tinte { position: absolute; inset: 0; background: rgba(255, 30, 30, .16); animation: h-flick .12s steps(2) infinite; }
   .h-tinte::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(to bottom, rgba(0,0,0,.35) 0 2px, transparent 2px 4px); }
   @keyframes h-flick { 50% { opacity: .55; } }
   .h-franja { position: absolute; left: 0; right: 0; background: var(--rojo); mix-blend-mode: screen; opacity: 0; animation: h-franja var(--t) steps(3) var(--d) infinite; }
   @keyframes h-franja { 0% { opacity: .0; transform: translateX(0); } 20% { opacity: .55; transform: translateX(var(--x)); } 40% { opacity: .15; transform: translateX(calc(var(--x) * -1)); } 60%, 100% { opacity: 0; } }
-  .h-ruido { position: absolute; inset: 0; opacity: .0; background: repeating-radial-gradient(circle at 17% 32%, rgba(255,255,255,.12) 0 1px, transparent 1px 3px); animation: h-ruido .2s steps(2) infinite; }
+  .h-ruido { position: absolute; inset: 0; display: none; background: repeating-radial-gradient(circle at 17% 32%, rgba(255,255,255,.12) 0 1px, transparent 1px 3px); animation: h-ruido .2s steps(2) infinite; }
   @keyframes h-ruido { 0% { transform: translate(0,0); } 50% { transform: translate(-6px, 4px); } }
-  .h-senal .h-ruido { opacity: 1; }
+  .h-senal .h-ruido { display: block; }
   .h-cinta { position: absolute; left: 0; right: 0; height: 58px; background: repeating-linear-gradient(-45deg, var(--rojo) 0 28px, #120202 28px 56px); display: flex; align-items: center; overflow: hidden; opacity: 0; }
   .h-cinta.arr { top: 0; } .h-cinta.aba { bottom: 0; }
   .h-cinta span { white-space: nowrap; padding: 6px 0; background: #120202; font: 700 24px/1 var(--mono); letter-spacing: .3em; color: var(--rojo); animation: corre 14s linear infinite; }
@@ -128,7 +128,7 @@
   /* f4: la intrusión se rompe (estática y cortes) */
   #hack.f4 .h-gran { opacity: 1; animation: h-rompe .55s steps(6) both; }
   @keyframes h-rompe { 0% { clip-path: inset(0); transform: none; } 20% { clip-path: inset(20% 0 40% 0); transform: translateX(-40px); } 40% { clip-path: inset(60% 0 5% 0); transform: translateX(50px) skewX(20deg); } 60% { clip-path: inset(5% 0 70% 0); transform: translateX(-80px); filter: brightness(3); } 100% { clip-path: inset(50% 0 50% 0); opacity: 0; } }
-  #hack.f4 .h-ruido { opacity: 1; }
+  #hack.f4 .h-ruido { display: block; }
   #hack.f4 .h-tinte { background: rgba(255, 255, 255, .18); animation-duration: .06s; }
   /* f5: barrido verde de arriba abajo que trae la señal de vuelta */
   #hack.f5 .h-rec, #hack.f6 .h-rec, #hack.f7 .h-rec, #hack.f8 .h-rec { display: block; }
@@ -193,6 +193,9 @@
   </div>
 </div>
 <script src="assets/cat-stream.js"></script>
+<script src="assets/nave-ia.js"></script>
+<script src="assets/dragetube.js"></script>
+<script src="assets/canjes.js"></script>
 <script>
 (function () {
   const $ = (s) => document.querySelector(s);
@@ -366,6 +369,31 @@
     hack.className = 'on f7 f8';
     await wait(560);
     hack.className = '';
+  }
+
+  /* ---------- canjes de puntos: voz de la IA y Orion ----------
+     Esta capa está al aire en todas las escenas; la nave no (Meld la congela fuera de su escena). Por eso la voz de
+     CAT·OS y las reacciones de Orion en Dragetube salen de acá, al instante. La nave hace sus efectos aparte.
+     Si esta capa estuvo congelada (una copia en una escena que no está al aire), los canjes que se acumularon
+     no se repiten al volver: ya sonaron en la otra. ?vozcanje=nave lo apaga (la voz vuelve a salir de la nave). */
+  if (CAT.opt('vozcanje', 'alertas') !== 'nave' && window.Canjes) {
+    let latido = Date.now(), despierta = 0;
+    setInterval(() => { const n = Date.now(); if (n - latido > 1500) despierta = n; latido = n; }, 500);
+    const dormida = () => Date.now() - latido > 1500 || Date.now() - despierta < 1000;
+    const IA = window.NaveIA;
+    CAT.on('canje', (c) => {
+      if (!c || !c.titulo || dormida()) return;
+      const L = Canjes.leer(c);
+      Canjes.orion(L, { apagon: Math.max(5, +CAT.opt('apagon', 25)) });
+      if (L.kind === 'gato') CAT.blip([[740, 0, .12], [990, .1, .1], [1320, .19, .22]], 'triangle', .07);
+      const v = Canjes.linea(L, IA);
+      if (IA && v.linea) IA.decir(v.linea, { trabas: L.kind === 'hablar' ? .4 : 1, arrebato: v.arrebato });
+    });
+    if (IA) {
+      // el arrebato va al final de la frase: ahí Orion hace glitch un par de segundos
+      IA.on('inicio', (it) => { if (it.o.arrebato && window.Dragetube) setTimeout(() => Dragetube.glitch(2), Math.min(9000, it.texto.length * 45)); });
+      CAT.on('callar', () => IA.callar());
+    }
   }
 
   CAT.preload(['encender', 'follow', 'sub', 'gift', 'giftbomb', 'bits', 'raid', 'raidhack', 'tecla']);

@@ -11,6 +11,9 @@
        ?fps=30          cuadros por segundo (por defecto 30, como el stream)
        ?calidad=baja    menos resolución interna y sin bloom (PC justa)
        ?maxalto=720     alto máximo al que se dibuja por dentro (Meld abre la capa a 1080 aunque el stream sea 720p)
+       ?unir=0          no junta las piezas fijas en mallas grandes (solo para comparar; se ve igual)
+       ?corte=0         cada píxel calcula las 8 luces aunque no le lleguen (solo para comparar; se ve igual)
+       ?vozcanje=nave   la voz de la IA y Orion en los canjes salen de la nave (por defecto, de la capa de alertas)
        ?mov=0           cámara quieta (por defecto se mece muy despacio)
        ?scan=0          sin líneas de scan
        ?canal=tucanal   el chat de Twitch aparece en la pantalla de comunicaciones y cada alerta pinta la nave de su color
@@ -53,6 +56,7 @@
 <div class="boot" id="boot">CAT://NAVE ▸ ENCENDIENDO…</div>
 <script src="assets/cat-stream.js"></script>
 <script src="assets/nave-ia.js"></script>
+<script src="assets/canjes.js"></script>
 <script src="assets/dragetube.js"></script>
 <script src="assets/dragesound.js"></script>
 <script src="assets/habitacion-img.js"></script>
@@ -65,11 +69,15 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const opt = (k, d) => (window.CAT ? CAT.opt(k, d) : d);
 const BAJA = opt('calidad', '') === 'baja';
 const MOV = opt('mov', '1') !== '0';
 if (opt('scan', '1') === '0') document.getElementById('fx').classList.add('limpio');
+/* cada píxel se salta las luces que no le llegan (más allá de su alcance la luz suma exactamente cero): misma imagen,
+   mucho menos cálculo, porque three.js por defecto calcula las 8 luces en todos los píxeles. ?corte=0 lo apaga */
+if (opt('corte', '1') !== '0') THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin.replaceAll('RE_Direct( directLight,', 'if ( directLight.visible ) RE_Direct( directLight,');
 
 /* ================= utilidades ================= */
 function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -993,7 +1001,13 @@ function lanzarChispas() {
   chG.attributes.position.needsUpdate = true; chispasT = 7;
 }
 
+/* Meld congela la página cuando la escena no está al aire: las alertas que llegan mientras tanto quedan en cola y se
+   dispararían todas juntas (con Orion en rojo y todo) al volver a la escena. Si la nave no se está dibujando, o recién
+   despierta, la alerta solo se anota en la bitácora */
+let ultimoCuadro = null, despierta = -1e9;
+const dormida = () => ultimoCuadro !== null && (performance.now() - ultimoCuadro > 1500 || performance.now() - despierta < 1000);
 function alerta(a) {
+  if (dormida()) { anotar(a); return; }
   const tm = TEMAS_ALERTA[a.type] || TEMAS_ALERTA.sub;
   tema = tm; temaT = tm.dur; temaCol.set(tm.c); tinteEl.style.background = tm.c;
   pulso = 1; pasaNave(tm.naves || 1);
@@ -1007,63 +1021,57 @@ function alerta(a) {
 //   habla/mensaje/voz → la IA lee el mensaje · luces/apagar → apagón · color/pintar → la nave del color pedido
 //   gato/dron → el dron festeja · flota/nave → pasan naves · alerta/sirena → alerta roja corta
 //   chispas/confeti → lluvia de chispas · agua/hidratar → recordatorio · cualquier otra → la IA la anuncia
-const sinTilde = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-const elegir = (a) => a[Math.floor(Math.random() * a.length)];
-function tipoCanje(titulo) {
-  const s = sinTilde(titulo);
-  if (/habl|mensaje|deci|tts|voz|\bia\b|transmi/.test(s)) return 'hablar';
-  if (/luz|luces|apag|oscur/.test(s)) return 'luces';
-  if (/color|pint|teni|tinte/.test(s)) return 'color';
-  if (/gato|dron|michi|acarici|caricia|mimo|miau/.test(s)) return 'gato';
-  if (/alerta|sirena|roja/.test(s)) return 'alerta';
-  if (/flota|nave|escolta/.test(s)) return 'flota';
-  if (/chispa|confeti|fiesta|lluvia/.test(s)) return 'chispas';
-  if (/agua|hidrat|beb|tomar/.test(s)) return 'agua';
-  return 'otro';
-}
-const COLORES = { verde: '#0CEE00', rojo: '#ff2020', azul: '#2a6bff', celeste: '#14d4ff', cian: '#14d4ff', turquesa: '#19e3c0', rosa: '#ff2d8f', fucsia: '#ff2d8f', violeta: '#a347ff', morado: '#a347ff', lila: '#b77dff', purpura: '#a347ff', naranja: '#ff7a1a', amarillo: '#ffe11a', dorado: '#ffc21a', lima: '#c6ff00', blanco: '#e8fff0' };
-function colorDe(txt) {
-  const s = sinTilde(txt);
-  for (const [n, c] of Object.entries(COLORES)) if (s.includes(n)) return [c, n, true];
-  const hex = s.match(/#([0-9a-f]{6}|[0-9a-f]{3})\b/);
-  if (hex) return ['#' + hex[1], 'un tono a medida', true];
-  const n = elegir(Object.keys(COLORES));
-  return [COLORES[n], n, false];
-}
+// (el reconocimiento del título, los colores y la frase de la IA están en assets/canjes.js, compartido con alertas.html)
 let apagonT = 0, apagonDur = 25, apK = 0, dronT = 0, dronK = 0, burbujaT = 0, burbujaK = 0;
 // avisa a pngtuber.html (otra fuente del navegador) para que Orion quede iluminado igual que la habitación
 const canalNave = 'BroadcastChannel' in window ? new BroadcastChannel('cat-nave') : null;
 const avisar = (m) => { try { if (canalNave) canalNave.postMessage(m); } catch (e) {} };
 function ponerTema(tm) {
   tema = tm; temaT = tm.dur; temaCol.set(tm.c); tinteEl.style.background = tm.c; avisar({ tipo: 'tema', tema: tm });
-  if (window.Dragetube) Dragetube.color(tm.c, tm.dur);
 }
+/* canjes de puntos: la voz de la IA y Orion (Dragetube) los hace alertas.html, que está al aire en todas las escenas;
+   la nave hace sus efectos y muestra en el monitor lo que dice la IA (sin sonido, para no hablar dos veces).
+   Si la nave estaba fuera del aire, los efectos se guardan y se muestran de a uno al volver a la escena.
+   ?vozcanje=nave → como antes: la voz y Orion salen de la nave (solo cuando está al aire) */
+const VOZ_EN_NAVE = opt('vozcanje', 'alertas') === 'nave';
+if (window.NaveIA && !VOZ_EN_NAVE) NaveIA.config({ ia: '0' });
 comms.ia = null; comms.iaHasta = 0;
+const pendientes = [];
 function canje(c) {
-  if (!c || !c.titulo) return;
-  const kind = tipoCanje(c.titulo), d = { ...c }, IA = window.NaveIA;
-  pushMsg({ tag: '◆ PUNTOS', color: BULBO, name: c.name, text: `${c.name} · ${c.titulo}${c.text && kind !== 'hablar' ? ' · ' + c.text : ''}`, sys: true });
+  if (!c || !c.titulo || !window.Canjes) return;
+  const L = Canjes.leer(c);
+  if (dormida()) { if (!VOZ_EN_NAVE && pendientes.length < 8) pendientes.push(L); return; }
+  efectoCanje(L, true);
+}
+// al volver a la escena: lo que se canjeó mientras tanto, de a uno (la voz ya sonó en su momento desde las alertas)
+function mostrarPendientes() {
+  const L = pendientes.shift(); if (!L) return;
+  efectoCanje(L, false);
+  if (pendientes.length) setTimeout(mostrarPendientes, 7000);
+}
+function efectoCanje(L, enVivo) {
+  const { kind, d } = L, IA = window.NaveIA;
+  pushMsg({ tag: '◆ PUNTOS', color: BULBO, name: d.name, text: `${d.name} · ${d.titulo}${d.text && kind !== 'hablar' ? ' · ' + d.text : ''}`, sys: true });
   chatPulso = 1; pulso = Math.max(pulso, .5);
-  let linea = '', mostrar = '';
   switch (kind) {
-    case 'hablar': if (IA) { linea = IA.mensaje(c.name, c.text); mostrar = IA.limpiar(c.text, +opt('iamax', 200)); } break;
-    case 'luces': apagonDur = Math.max(5, +opt('apagon', 25)); apagonT = apagonDur; avisar({ tipo: 'luces', dur: apagonDur }); if (window.Dragetube) Dragetube.apagon(apagonDur); break;
-    case 'color': { const [hex, nombre, ok] = colorDe(c.text); ponerTema({ c: hex, dur: 40, k: .22 }); d.color = nombre; d.raro = !ok; break; }
-    case 'gato': dronT = 7; if (window.Dragetube) Dragetube.emote('giro'); if (window.CAT) CAT.blip([[740, 0, .12], [990, .1, .1], [1320, .19, .22]], 'triangle', .07); break;
+    case 'luces': apagonDur = Math.max(5, +opt('apagon', 25)); apagonT = apagonDur; avisar({ tipo: 'luces', dur: apagonDur }); break;
+    case 'color': ponerTema({ c: L.hex, dur: 40, k: .22 }); break;
+    case 'gato': dronT = 7; break;
     case 'flota': pasaNave(3); break;
-    case 'alerta': ponerTema({ ...TEMAS_ALERTA.raid, dur: 9 }); if (window.Dragetube) Dragetube.emote('susto'); break;
-    case 'chispas': ponerTema({ c: elegir(['#c6ff00', '#ff2d8f', '#14d4ff', '#ffc21a']), dur: 8, k: .08 }); lanzarChispas(); if (window.Dragetube) Dragetube.emote('saltito'); break;
-    case 'agua': burbujaT = 12; if (window.Dragetube) Dragetube.emote('asentir'); break;
+    case 'alerta': ponerTema({ ...TEMAS_ALERTA.raid, dur: 9 }); break;
+    case 'chispas': ponerTema({ c: L.hex, dur: 8, k: .08 }); lanzarChispas(); break;
+    case 'agua': burbujaT = 12; break;
   }
-  let arrebato = false;
-  if (IA && kind !== 'hablar') { linea = IA.frase(kind === 'color' && d.raro ? 'colorRaro' : kind, d); arrebato = IA.arrebato; }
-  if (IA && linea) IA.decir(linea, { trabas: kind === 'hablar' ? .4 : 1, arrebato, info: { de: c.name, titulo: c.titulo, texto: mostrar || linea, mensaje: kind === 'hablar' } });
+  if (!enVivo) return;
+  if (VOZ_EN_NAVE) { Canjes.orion(L, { apagon: apagonDur }); if (kind === 'gato' && window.CAT) CAT.blip([[740, 0, .12], [990, .1, .1], [1320, .19, .22]], 'triangle', .07); }
+  const v = Canjes.linea(L, IA);
+  if (IA && v.linea) IA.decir(v.linea, { trabas: kind === 'hablar' ? .4 : 1, arrebato: v.arrebato, info: { de: d.name, titulo: d.titulo, texto: v.mostrar || v.linea, mensaje: kind === 'hablar' } });
 }
 if (window.NaveIA) {
   NaveIA.on('inicio', (it) => {
     comms.ia = it.o.info || { texto: it.texto }; comms.iaHasta = Infinity;
-    // el arrebato va al final de la frase: ahí Orion hace glitch un par de segundos
-    if (it.o.arrebato && window.Dragetube) setTimeout(() => Dragetube.glitch(2), Math.min(9000, it.texto.length * 45));
+    // el arrebato va al final de la frase: ahí Orion hace glitch un par de segundos (si la voz sale de la nave)
+    if (VOZ_EN_NAVE && it.o.arrebato && window.Dragetube) setTimeout(() => Dragetube.glitch(2), Math.min(9000, it.texto.length * 45));
   });
   NaveIA.on('fin', () => { comms.iaHasta = performance.now() / 1000 + 2.5; });
 }
@@ -1091,6 +1099,54 @@ addEventListener('resize', () => {
   renderer.setPixelRatio(escalaRender()); composer.setPixelRatio(escalaRender());
   renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
 });
+/* las piezas que no se mueven entre sí y comparten material se juntan en una sola malla: se ven igual y son
+   muchas menos llamadas de dibujo por cuadro. Lo fijo del cuarto se junta en el cuarto; lo de cada tallo de planta,
+   dentro de su tallo (así se sigue meciendo). Dron, tubo, reliquia, espacio y naves quedan como están. ?unir=0 lo apaga */
+function unirFijos(raiz, moviles) {
+  const suelto = (o) => { for (let p = o; p && p !== raiz; p = p.parent) if (moviles.has(p)) return false; return true; };
+  const grupos = new Map();
+  raiz.traverse((o) => {
+    if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || Array.isArray(o.material) || !o.visible) return;
+    const m = o.material, g = o.geometry;
+    if (m.transparent || o.userData.blink || g.morphAttributes.position || !suelto(o)) return;
+    const firma = m.uuid + '|' + Object.keys(g.attributes).filter((k) => k === 'position' || k === 'normal' || k === 'uv').sort().join(',');
+    if (!grupos.has(firma)) grupos.set(firma, []);
+    grupos.get(firma).push(o);
+  });
+  const aLocal = new THREE.Matrix4().copy(raiz.matrixWorld).invert(), mx = new THREE.Matrix4();
+  let antes = 0, despues = 0;
+  for (const lista of grupos.values()) {
+    if (lista.length < 2) continue;
+    const attrs = ['position', 'normal', 'uv'].filter((k) => lista.every((o) => o.geometry.attributes[k]));
+    const geos = lista.map((o) => {
+      const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+      for (const k of Object.keys(g.attributes)) if (!attrs.includes(k)) g.deleteAttribute(k);
+      g.morphAttributes = {}; g.clearGroups();
+      return g.applyMatrix4(mx.multiplyMatrices(aLocal, o.matrixWorld));
+    });
+    const unida = mergeGeometries(geos, false);
+    geos.forEach((g) => g.dispose());
+    if (!unida) continue;
+    unida.computeBoundingSphere();
+    const mesh = new THREE.Mesh(unida, lista[0].material);
+    mesh.renderOrder = lista[0].renderOrder;
+    raiz.add(mesh);
+    for (const o of lista) o.removeFromParent();
+    antes += lista.length; despues++;
+  }
+  return [antes, despues];
+}
+if (opt('unir', '1') !== '0') {
+  try {
+    scene.updateMatrixWorld(true);
+    const pivotes = tallos.map((t) => t.pv);
+    const moviles = new Set([reliquia, tubo, dron, ...burbujas, ...pivotes]);
+    let [a, d] = unirFijos(room, moviles);
+    for (const pv of pivotes) { const [a2, d2] = unirFijos(pv, new Set()); a += a2; d += d2; }
+    console.log(`nave: ${a} piezas unidas en ${d}`);
+  } catch (e) { console.warn('no se pudieron unir las piezas fijas', e); }
+}
+
 // precompila los materiales con y sin las sirenas: así la primera raid no traba la escena
 try { scene.add(...sirenas); renderer.compile(scene, camera); scene.remove(...sirenas); renderer.compile(scene, camera); } catch (e) {}
 const step = 1000 / +opt('fps', 30);
@@ -1111,6 +1167,7 @@ const GPU_NOMBRE = (() => { try { const gl = renderer.getContext(), e = gl.getEx
 const tmpV = new THREE.Vector3();
 function frame(now) {
   requestAnimationFrame(frame);
+  { const p = performance.now(); if (ultimoCuadro !== null && p - ultimoCuadro > 1500) { despierta = p; setTimeout(mostrarPendientes, 1500); } ultimoCuadro = p; }
   if (now - last < step - 2) return;
   last = now;
   const t = (now - t0) / 1000, dt = Math.min(.1, t - prevT); prevT = t;

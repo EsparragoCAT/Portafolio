@@ -136,7 +136,7 @@
 
   <section class="caja">
     <h2><small>04</small>IA de la nave · puntos del canal</h2>
-    <p>Cuando alguien canjea puntos, la habitación reacciona y <b>CAT·OS</b>, la IA de la nave, lo anuncia con voz robótica (muy educada, te dice "Operador" y cada tanto se traba). La voz sale de la fuente <b>Fondo: la nave</b>: en Meld, dejale el audio activado a esa capa.</p>
+    <p>Cuando alguien canjea puntos, la habitación reacciona y <b>CAT·OS</b>, la IA de la nave, lo anuncia con voz robótica (muy educada, te dice "Operador" y cada tanto se traba). La voz y las reacciones de Orion salen de la fuente <b>Alertas</b>, que está en todas las escenas: así funcionan aunque estés en la del juego. La nave hace sus efectos cuando está en pantalla, y si estabas en otra escena los muestra al volver. En Meld, dejale el audio activado a la capa de Alertas.</p>
     <p>Creá las recompensas en Twitch (Panel de creador → Puntos del canal → Administrar recompensas). Lo que cuenta son las palabras del título, no hace falta que sea exacto:</p>
     <ul>
       <li><b>Hablale a la nave</b> (activá "Pedir texto"): la IA lee el mensaje del espectador.</li>
@@ -183,7 +183,7 @@
       <label class="campo"><span>Puerto de Dragetube</span><input type="number" id="dtpuerto" min="1" max="65535"></label>
     </div>
     <div class="pruebas"><button class="btn pri" id="dtprobar" type="button">Probar con Orion</button><span class="estado" id="dt-estado"></span></div>
-    <p class="aviso">La clave queda en la URL de <b>Fondo: la nave</b>: no la muestres en pantalla. Si alguna vez se ve, tocá "Clave nueva" en Dragetube y pegá la nueva acá.</p>
+    <p class="aviso">La clave queda en las URL de <b>Fondo: la nave</b> y <b>Alertas</b>: no las muestres en pantalla. Si alguna vez se ve, tocá "Clave nueva" en Dragetube y pegá la nueva acá.</p>
     <p>La voz usa el servicio de Google (el texto se manda a Google para generar el audio). Si Meld deja procesar ese audio, suena con efecto robot completo; si no, suena más grave con estática y bips. Las vistas previas de abajo van en silencio: la voz de prueba suena con el botón de acá.</p>
   </section>
 
@@ -202,8 +202,8 @@
   <section class="caja">
     <h2><small>06</small>Fuentes para Meld</h2>
     <p>En Meld Studio: agregá una capa de tipo <b>navegador / Browser</b> a la escena, pegá la URL y poné el tamaño indicado (ya está calculado para la resolución que elegiste arriba). El marco de cámara va del mismo tamaño que tu cámara: si la tuya es otra medida, usá esa. El chat podés hacerlo más ancho o más alto en Meld: la letra crece con el ancho, y además tiene su propio control de tamaño. Cualquier cambio de opciones acá cambia la URL: copiala de nuevo.</p>
-    <div class="campos"><label class="campo"><span>Carpeta del kit en tu PC (para la nave y la música)</span><input type="text" id="local" spellcheck="false" placeholder="C:\Users\…\Desktop\Diseño\stream"></label></div>
-    <p>La nave (por Dragetube) y la música (por DrageSound) hablan con programas de tu PC, y una página abierta desde internet no puede hacerlo. Por eso esas dos capas tienen que abrirse como archivo de tu PC: si escribís acá la carpeta, sus URL ya salen apuntando a ella. Las demás pueden quedar con el link de internet.</p>
+    <div class="campos"><label class="campo"><span>Carpeta del kit en tu PC (para la nave, las alertas y la música)</span><input type="text" id="local" spellcheck="false" placeholder="C:\Users\…\Desktop\Diseño\stream"></label></div>
+    <p>La nave y las alertas (por Dragetube) y la música (por DrageSound) hablan con programas de tu PC, y una página abierta desde internet no puede hacerlo. Por eso esas tres capas tienen que abrirse como archivo de tu PC: si escribís acá la carpeta, sus URL ya salen apuntando a ella. Las demás pueden quedar con el link de internet.</p>
     <label class="check"><input type="checkbox" id="demo"> Vistas previas en modo demo (eventos de ejemplo automáticos)</label>
     <div class="fuentes" id="fuentes"></div>
   </section>
@@ -238,7 +238,7 @@
   const FU = [
     { id: 'nave', name: 'Fondo: la nave', size: [1920, 1080], file: 'habitacion.html', twitch: true, local: true,
       ops: [['meta', 'Meta de subs (0 = sin meta)', 'number', 0], ['inicio', 'Hora de inicio (ej. 20:30)', 'text', ''], ['calidad', 'Calidad', 'select', 'alta', ['alta', 'baja']]] },
-    { id: 'alertas', name: 'Alertas', size: [1920, 1080], file: 'alertas.html', twitch: true,
+    { id: 'alertas', name: 'Alertas', size: [1920, 1080], file: 'alertas.html', twitch: true, local: true,
       ops: [['duracion', 'Duración (s)', 'number', 7], ['minbits', 'Bits mínimos', 'number', 1], ['mensajes', 'Mostrar mensaje', 'check', true]] },
     { id: 'chat', name: 'Chat', size: [480, 800], file: 'chat.html',
       ops: [['panel', 'Con fondo y título', 'check', true], ['lado', 'Lado', 'select', 'izq', ['izq', 'der']], ['borrar', 'Borrar tras (s, 0 = nunca)', 'number', 0], ['escala', 'Tamaño de letra', 'range', 125]] },
@@ -288,14 +288,15 @@
       }
     }
     if (f.id === 'camara' && K() !== 1) p.set('zoom', K().toFixed(3));
-    if (f.id === 'nave') {
+    // la IA y Orion: la voz sale de las alertas y la nave muestra el texto; las dos tienen que elegir las mismas frases
+    if (f.id === 'nave' || f.id === 'alertas') {
       const A = S.ia, m = { motor: 'iamotor', vol: 'iavol', grave: 'iagrave', efecto: 'iaefecto', trabas: 'iatrabas', trato: 'iatrato', nombre: 'ianombre', max: 'iamax', bloquear: 'iabloquear' };
       if (!A.on) p.set('ia', '0');
       else for (const [k, q] of Object.entries(m)) if (String(A[k]) !== String(IA_DEF[k]) && A[k] !== '') p.set(q, A[k]);
-      p.delete('calidad'); if ((S.o.nave || {}).calidad === 'baja') p.set('calidad', 'baja');
       // las vistas previas no le mandan nada a Dragetube (no tocan a Orion en vivo)
       if (S.dt.key && !preview) { p.set('dtkey', S.dt.key); if (+S.dt.puerto !== 7777) p.set('dtpuerto', S.dt.puerto); }
     }
+    if (f.id === 'nave') { p.delete('calidad'); if ((S.o.nave || {}).calidad === 'baja') p.set('calidad', 'baja'); }
     if (f.id === 'chat') {
       let e = (S.o.chat || {}).escala ?? 125;
       if (e < 10) e = Math.round(e * 125); // guardado de la versión anterior (1 = tamaño viejo)
@@ -446,7 +447,7 @@
   $('#iaon').checked = A.on; $('#iamotor').value = A.motor;
   for (const k of ['vol', 'grave', 'efecto', 'trabas', 'trato', 'nombre', 'max', 'bloquear']) $('#ia' + k).value = A[k];
   syncIa();
-  const iaChanged = () => { syncIa(); save(); if (window.NaveIA) NaveIA.config(iaCfg()); clearTimeout(refresh.t); refresh.t = setTimeout(() => refresh('nave'), 400); };
+  const iaChanged = () => { syncIa(); save(); if (window.NaveIA) NaveIA.config(iaCfg()); clearTimeout(refresh.t); refresh.t = setTimeout(() => { refresh('nave'); refresh('alertas'); }, 400); };
   $('#iaon').addEventListener('change', (e) => { A.on = e.target.checked; iaChanged(); });
   $('#iamotor').addEventListener('change', (e) => { A.motor = e.target.value; iaChanged(); });
   for (const k of ['vol', 'grave', 'efecto', 'trabas', 'max']) $('#ia' + k).addEventListener('input', (e) => { A[k] = +e.target.value; iaChanged(); });
@@ -472,7 +473,7 @@
   /* ---------- Dragetube ---------- */
   const D = S.dt, dtSt = $('#dt-estado');
   $('#dtkey').value = D.key; $('#dtpuerto').value = D.puerto;
-  const dtChanged = () => { save(); clearTimeout(refresh.t); refresh.t = setTimeout(() => refresh('nave'), 400); };
+  const dtChanged = () => { save(); clearTimeout(refresh.t); refresh.t = setTimeout(() => { refresh('nave'); refresh('alertas'); }, 400); };
   $('#dtkey').addEventListener('input', (e) => { D.key = e.target.value.trim(); dtChanged(); });
   $('#dtpuerto').addEventListener('input', (e) => { D.puerto = Math.max(1, Math.min(65535, +e.target.value || 7777)); dtChanged(); });
   if (window.Dragetube) Dragetube.on((m) => {

@@ -32,7 +32,15 @@ window.NaveIA = (function () {
   const trabas = () => num('iatrabas', 50, 0, 100) / 100;
   const mudo = () => opt('ia', '1') === '0' || opt('sonido', '1') === '0';
   const trato = () => opt('iatrato', 'Operador');
-  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  // con semilla(id del canje) las frases salen iguales en la nave y en las alertas (cada capa recibe el canje por su lado)
+  let azar = Math.random;
+  function semilla(s) {
+    if (s == null) { azar = Math.random; return; }
+    let a = 2166136261; const t = String(s) + '·ia';
+    for (let i = 0; i < t.length; i++) a = Math.imul(a ^ t.charCodeAt(i), 16777619);
+    azar = function () { a |= 0; a = a + 0x6D2B79F5 | 0; let x = Math.imul(a ^ a >>> 15, 1 | a); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; };
+  }
+  const pick = (a) => a[Math.floor(azar() * a.length)];
   const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
   const oyentes = {};
   const emitir = (k, v) => (oyentes[k] || []).forEach((f) => { try { f(v); } catch (e) {} });
@@ -105,7 +113,7 @@ window.NaveIA = (function () {
   function frase(tipo, d) {
     let s = rellenar(pick(FR[tipo] || FR.otro), d);
     api.arrebato = false;
-    if (tipo !== 'mensaje' && Math.random() < trabas() * .3) { s += ' ' + rellenar(pick(FR.arrebato), d); api.arrebato = true; }
+    if (tipo !== 'mensaje' && azar() < trabas() * .3) { s += ' ' + rellenar(pick(FR.arrebato), d); api.arrebato = true; }
     return s;
   }
   function mensaje(name, text) {
@@ -298,7 +306,7 @@ window.NaveIA = (function () {
   }
 
   Object.assign(api, {
-    decir, callar, frase, mensaje, nivel, limpiar,
+    decir, callar, frase, mensaje, nivel, limpiar, semilla,
     on: (k, f) => { (oyentes[k] = oyentes[k] || []).push(f); },
     config: (o) => { over = { ...over, ...o }; if (master) master.gain.value = vol(); }
   });

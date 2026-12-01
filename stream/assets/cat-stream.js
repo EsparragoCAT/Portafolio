@@ -52,7 +52,7 @@ window.CAT = (function () {
       const cmd = text.trim().toLowerCase().match(/^!test(?:\s+(\w+))?$/);
       if (boss && cmd) { emit('alert', demo(cmd[1] || 'sub')); return; }
       const cj = text.trim().match(/^!canje\s+(\S+)(?:\s+(.+))?$/i);
-      if (boss && cj) { emit('canje', demoCanje(cj[1].toLowerCase(), cj[2])); return; }
+      if (boss && cj) { emit('canje', demoCanje(cj[1].toLowerCase(), cj[2], t.id)); return; }
       if (boss && /^!(callar|silencio|skip)(\s|$)/i.test(text.trim())) { emit('callar', {}); return; }
       emit('chat', msg);
       if (msg.bits) emit('alert', { type: 'bits', name: msg.name, amount: msg.bits, text: text.replace(/\b[a-z]+\d+\b/gi, '').trim() });
@@ -130,7 +130,7 @@ window.CAT = (function () {
           const ty = m.payload.subscription.type, ev = m.payload.event;
           if (ty === 'channel.follow') emit('alert', { type: 'follow', name: ev.user_name });
           else if (ty.startsWith('channel.channel_points_custom_reward_redemption')) {
-            emit('canje', { titulo: ev.reward.title, id: ev.reward.id, costo: ev.reward.cost, name: ev.user_name, text: ev.user_input || '' });
+            emit('canje', { titulo: ev.reward.title, id: ev.reward.id, rid: ev.id, costo: ev.reward.cost, name: ev.user_name, text: ev.user_input || '' });
           }
         } else if (kind === 'session_reconnect') {
           open(m.payload.session.reconnect_url);
@@ -162,10 +162,13 @@ window.CAT = (function () {
     color: ['Pintar la nave', 'violeta'], gato: ['Acariciar al dron gato', ''], flota: ['Llamar a la flota', ''],
     alerta: ['Alerta roja', ''], chispas: ['Lluvia de chispas', ''], agua: ['Hidratate, Orion', '']
   };
-  function demoCanje(kind, text) {
+  // rid: el id del mensaje de !canje, así cada capa que lo recibe arma el mismo canje (mismo nombre, misma frase)
+  function demoCanje(kind, text, rid) {
     if (!kind) kind = pick(Object.keys(CANJES));
     const c = CANJES[kind];
-    return { titulo: c ? c[0] : kind, name: pick(NAMES), text: text || (c ? c[1] : ''), costo: 500 };
+    let h = 0; for (const ch of String(rid || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    const name = rid ? NAMES[h % NAMES.length] : pick(NAMES);
+    return { titulo: c ? c[0] : kind, name, text: text || (c ? c[1] : ''), costo: 500, rid: rid || 'd' + Date.now() + Math.random() };
   }
   const DEMO_CHAT = [
     'Hola gente, llegué justo', 'ese mod está buenísimo', 'CAT CAT CAT', '¿Qué versión de Minecraft es?',
