@@ -188,8 +188,22 @@
   </section>
 
   <section class="caja">
-    <h2><small>05</small>Fuentes para Meld</h2>
+    <h2><small>05</small>Música · DrageSound</h2>
+    <p>Con la API de DrageSound, el monitor chico del escritorio de la nave muestra lo que suena (portada, canción, artista, lo que sigue y el progreso), una luz al lado toma el color de la portada y en comunicaciones aparece cada canción nueva. Además está la capa <b>Música</b> abajo, para ponerla en cualquier escena.</p>
+    <p>En DrageSound prendé la <b>API para desarrolladores</b> y pegá su clave acá. Es de solo lectura: no puede pausar ni tocar la cola.</p>
+    <div class="campos">
+      <label class="campo"><span>Clave de la API de DrageSound</span><input type="password" id="dskey" autocomplete="off" spellcheck="false" placeholder="pegá la clave"></label>
+      <label class="campo"><span>Puerto de DrageSound</span><input type="number" id="dspuerto" min="1" max="65535"></label>
+    </div>
+    <div class="pruebas"><button class="btn pri" id="dsprobar" type="button">Ver qué suena</button><span class="estado" id="ds-estado"></span></div>
+    <p class="aviso">La clave queda en las URL de <b>Fondo: la nave</b> y <b>Música</b>: no las muestres en pantalla.</p>
+  </section>
+
+  <section class="caja">
+    <h2><small>06</small>Fuentes para Meld</h2>
     <p>En Meld Studio: agregá una capa de tipo <b>navegador / Browser</b> a la escena, pegá la URL y poné el tamaño indicado (ya está calculado para la resolución que elegiste arriba). El marco de cámara va del mismo tamaño que tu cámara: si la tuya es otra medida, usá esa. El chat podés hacerlo más ancho o más alto en Meld: la letra crece con el ancho, y además tiene su propio control de tamaño. Cualquier cambio de opciones acá cambia la URL: copiala de nuevo.</p>
+    <div class="campos"><label class="campo"><span>Carpeta del kit en tu PC (para la nave y la música)</span><input type="text" id="local" spellcheck="false" placeholder="C:\Users\…\Desktop\Diseño\stream"></label></div>
+    <p>La nave (por Dragetube) y la música (por DrageSound) hablan con programas de tu PC, y una página abierta desde internet no puede hacerlo. Por eso esas dos capas tienen que abrirse como archivo de tu PC: si escribís acá la carpeta, sus URL ya salen apuntando a ella. Las demás pueden quedar con el link de internet.</p>
     <label class="check"><input type="checkbox" id="demo"> Vistas previas en modo demo (eventos de ejemplo automáticos)</label>
     <div class="fuentes" id="fuentes"></div>
   </section>
@@ -208,9 +222,9 @@
   const KEY = 'cat-stream';
   let S = { canal: '', volumen: 80, cid: '', token: '', demo: false, res: '720', o: {}, tts: { on: true, motor: 'auto', vol: 100, vel: 1, max: 180, tipos: ['follow', 'sub', 'gift', 'giftbomb', 'bits', 'raid'] },
     ia: { on: true, motor: 'auto', vol: 85, grave: 86, efecto: 60, trabas: 50, trato: 'Operador', nombre: 'CAT·OS', max: 200, bloquear: '' },
-    dt: { key: '', puerto: 7777 } };
+    dt: { key: '', puerto: 7777 }, ds: { key: '', puerto: 7766 }, local: '' };
   const IA_DEF = { ...S.ia };
-  try { const saved = JSON.parse(localStorage.getItem(KEY)) || {}; S = { ...S, ...saved, tts: { ...S.tts, ...(saved.tts || {}) }, ia: { ...S.ia, ...(saved.ia || {}) }, dt: { ...S.dt, ...(saved.dt || {}) } }; } catch (e) {}
+  try { const saved = JSON.parse(localStorage.getItem(KEY)) || {}; S = { ...S, ...saved, tts: { ...S.tts, ...(saved.tts || {}) }, ia: { ...S.ia, ...(saved.ia || {}) }, dt: { ...S.dt, ...(saved.dt || {}) }, ds: { ...S.ds, ...(saved.ds || {}) } }; } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
   // vuelta de Twitch con el token en el hash
@@ -222,7 +236,7 @@
 
   /* ---------- fuentes ---------- */
   const FU = [
-    { id: 'nave', name: 'Fondo: la nave', size: [1920, 1080], file: 'habitacion.html', twitch: true,
+    { id: 'nave', name: 'Fondo: la nave', size: [1920, 1080], file: 'habitacion.html', twitch: true, local: true,
       ops: [['meta', 'Meta de subs (0 = sin meta)', 'number', 0], ['inicio', 'Hora de inicio (ej. 20:30)', 'text', ''], ['calidad', 'Calidad', 'select', 'alta', ['alta', 'baja']]] },
     { id: 'alertas', name: 'Alertas', size: [1920, 1080], file: 'alertas.html', twitch: true,
       ops: [['duracion', 'Duración (s)', 'number', 7], ['minbits', 'Bits mínimos', 'number', 1], ['mensajes', 'Mostrar mensaje', 'check', true]] },
@@ -236,11 +250,19 @@
       ops: [['titulo', 'Título propio', 'text', ''], ['sub', 'Bajada', 'text', '']] },
     { id: 'camara', name: 'Marco de cámara', size: [960, 540], file: 'camara.html',
       ops: [['nombre', 'Nombre', 'text', 'ESPARRAGO'], ['abajo', 'Texto de abajo', 'text', 'A CAT SIGNATURE'], ['redondo', 'Esquinas redondas', 'check', false]] },
+    { id: 'musica', name: 'Música (DrageSound)', size: [720, 180], file: 'musica.html', local: true,
+      ops: [['mostrar', 'Mostrar', 'select', 'siempre', ['siempre', 'cambio']], ['segundos', 'Segundos a la vista (con "cambio")', 'number', 12], ['pausa', 'En pausa', 'select', 'ocultar', ['ocultar', 'mostrar']], ['lado', 'Entra por', 'select', 'izq', ['izq', 'der']], ['color', 'Color de la portada', 'check', true]] },
     { id: 'barra', name: 'Barra inferior', size: [1920, 64], file: 'barra.html', twitch: true,
       ops: [['msgs', 'Mensajes (separados por |)', 'text', 'Seguime en YouTube: @Esparragoh|Mis mods: github.com/EsparragoCAT|A CAT Signature'], ['ultimos', 'Últimos (sub,bits,raid,follow)', 'text', 'sub,bits,raid']] }
   ];
 
   const K = () => (S.res === '1080' ? 1 : 2 / 3);
+  // C:\carpeta\stream → file:///C:/carpeta/stream/
+  const carpeta = () => {
+    let c = String(S.local || '').trim().replace(/^"|"$/g, ''); if (!c) return '';
+    if (!/^file:/i.test(c)) c = 'file:///' + c.replace(/\\/g, '/').replace(/^\/+/, '');
+    return encodeURI(decodeURI(c.replace(/\/?$/, '/')));
+  };
   const sz = (f) => [Math.round(f.size[0] * K()), Math.round(f.size[1] * K())];
 
   function url(f, preview) {
@@ -279,12 +301,14 @@
       if (e < 10) e = Math.round(e * 125); // guardado de la versión anterior (1 = tamaño viejo)
       if (e !== 125) p.set('escala', (e / 100).toFixed(2)); else p.delete('escala');
     }
+    if ((f.id === 'nave' || f.id === 'musica') && S.ds.key) { p.set('dskey', S.ds.key); if (+S.ds.puerto !== 7766) p.set('dspuerto', S.ds.puerto); }
     if (f.twitch && S.cid && S.token && !preview) { p.set('cid', S.cid); p.set('token', S.token); }
     if (preview) { p.set('sonido', '0'); if (S.demo) p.set('demo', '1'); }
     // el token y la clave van después del #: esa parte no se le manda al servidor que aloja la página
     const h = new URLSearchParams();
-    for (const k of ['token', 'dtkey']) if (p.has(k)) { h.set(k, p.get(k)); p.delete(k); }
-    return base + f.file + '?' + p.toString() + (h.toString() ? '#' + h.toString() : '');
+    for (const k of ['token', 'dtkey', 'dskey']) if (p.has(k)) { h.set(k, p.get(k)); p.delete(k); }
+    const raiz = f.local && !preview && carpeta() ? carpeta() : base;
+    return raiz + f.file + '?' + p.toString() + (h.toString() ? '#' + h.toString() : '');
   }
 
   const box = $('#fuentes');
@@ -342,6 +366,8 @@
   $('#volumen').addEventListener('input', (e) => { S.volumen = Math.max(0, Math.min(100, +e.target.value || 0)); save(); refresh('alertas'); });
   $('#cid').addEventListener('input', (e) => { S.cid = e.target.value.trim(); save(); });
   $('#demo').addEventListener('change', (e) => { S.demo = e.target.checked; save(); refresh(); });
+  $('#local').value = S.local || '';
+  $('#local').addEventListener('input', (e) => { S.local = e.target.value; save(); clearTimeout(refresh.t); refresh.t = setTimeout(() => refresh(), 400); });
 
   /* ---------- pruebas ---------- */
   $('#pruebas').addEventListener('click', (e) => {
@@ -464,6 +490,29 @@
     Dragetube.config({ dtkey: D.key, dtpuerto: D.puerto });
     Dragetube.emote('saltito');
     setTimeout(() => { if (!Dragetube.conectado) { dtSt.textContent = 'No se pudo conectar: fijate que Dragetube esté abierto con el addon Stream y la API local prendidos, y que la clave y el puerto estén bien.'; dtSt.className = 'estado'; } }, 3000);
+  });
+
+  /* ---------- DrageSound ---------- */
+  const DSS = S.ds, dsSt = $('#ds-estado');
+  $('#dskey').value = DSS.key; $('#dspuerto').value = DSS.puerto;
+  const dsChanged = () => { save(); clearTimeout(refresh.t); refresh.t = setTimeout(() => { refresh('nave'); refresh('musica'); }, 400); };
+  $('#dskey').addEventListener('input', (e) => { DSS.key = e.target.value.trim(); dsChanged(); });
+  $('#dspuerto').addEventListener('input', (e) => { DSS.puerto = Math.max(1, Math.min(65535, +e.target.value || 7766)); dsChanged(); });
+  $('#dsprobar').addEventListener('click', async () => {
+    if (!DSS.key) { dsSt.textContent = 'Primero pegá la clave.'; dsSt.className = 'estado'; return; }
+    dsSt.textContent = 'Preguntando…'; dsSt.className = 'estado';
+    try {
+      const r = await fetch(`http://127.0.0.1:${DSS.puerto}/v1/sonando`, { headers: { Authorization: 'Bearer ' + DSS.key }, cache: 'no-store' });
+      if (r.status === 401) throw new Error('La clave no es la de DrageSound (o la cambiaste): copiala de nuevo.');
+      const j = await r.json(), so = j.sonando;
+      dsSt.textContent = so ? `${j.reproduciendo ? 'Sonando' : 'En pausa'}: ${so.titulo}${so.artista ? ' · ' + so.artista : ''}` : 'Conectado. Ahora no suena nada.';
+      dsSt.className = 'estado ok';
+    } catch (err) {
+      dsSt.textContent = err.message && !/fetch/i.test(err.message) ? err.message
+        : (location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) ? 'No se pudo conectar: fijate que DrageSound esté abierto con la API prendida y que el puerto esté bien.'
+        : 'Desde internet el navegador no deja hablar con DrageSound. Probalo abriendo este panel como archivo de tu PC (index.html de la carpeta del kit).';
+      dsSt.className = 'estado';
+    }
   });
 
   refresh(); check();

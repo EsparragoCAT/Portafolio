@@ -53,6 +53,7 @@
 <script src="assets/cat-stream.js"></script>
 <script src="assets/nave-ia.js"></script>
 <script src="assets/dragetube.js"></script>
+<script src="assets/dragesound.js"></script>
 <script src="assets/habitacion-img.js"></script>
 <script src="assets/habitacion-galeria.js"></script>
 <script type="module">
@@ -462,9 +463,69 @@ function drawBitacora(g, w, h, t) {
   }
 }
 
-/* --- CATStudio: la música adaptativa por capas --- */
-const PISTAS = ['Project: Firefly — Base', 'Project: Firefly — Tensión', 'Fragmento escaneado — melodía', 'Project: Firefly — Combate', 'Pillar Pummel Reloaded — Vaporwave'];
+/* --- música: lo que suena en DrageSound (assets/dragesound.js). Sin conexión queda la demo de CATStudio --- */
+const musica = { img: null, id: null, col: new THREE.Color(VERDE), css: VERDE, k: 0 };
+function musicaCancion(s) {
+  musica.img = null; musica.id = s ? s.id : null;
+  if (!s) return;
+  musica.css = s.color ? `rgb(${s.color.join(',')})` : VERDE;
+  musica.col.set(musica.css);
+  const u = DrageSound.portadaURL(s);
+  if (u) { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => { if (musica.id === s.id) musica.img = i; }; i.src = u; }
+}
 function drawMusica(g, w, h, t) {
+  const DS = window.DrageSound, s = DS && DS.sonando;
+  if (!s) return drawCatStudio(g, w, h, t);
+  const on = DS.reproduciendo, col = musica.css;
+  g.fillStyle = '#050a06'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#0b140c'; g.fillRect(0, 0, w, 50);
+  if (MASK) g.drawImage(logoVerdeChico, 14, 9, 30, 32);
+  g.font = '700 22px Unbounded'; g.fillStyle = HUESO; g.fillText('CAT', 54, 34); g.fillStyle = VERDE; g.fillText('Studio', 54 + g.measureText('CAT').width, 34);
+  g.font = '500 16px "JetBrains Mono"'; g.fillStyle = '#5d7a5a'; g.textAlign = 'right';
+  g.fillText({ youtube: 'YOUTUBE', spotify: 'SPOTIFY', soundcloud: 'SOUNDCLOUD', local: 'ARCHIVO LOCAL' }[s.fuente] || 'DRAGESOUND', w - 16, 32); g.textAlign = 'left';
+  // portada (recortada al cuadrado) con marco del color del disco
+  const P = 196, px = 18, py = 66;
+  if (musica.img) {
+    const iw = musica.img.naturalWidth, ih = musica.img.naturalHeight, m = Math.min(iw, ih);
+    g.drawImage(musica.img, (iw - m) / 2, (ih - m) / 2, m, m, px, py, P, P);
+  } else {
+    g.fillStyle = col; g.globalAlpha = .22; g.fillRect(px, py, P, P); g.globalAlpha = 1;
+    if (MASK) g.drawImage(logoVerdeChico, px + P / 2 - 40, py + P / 2 - 43, 80, 86);
+  }
+  g.strokeStyle = col; g.lineWidth = 3; g.strokeRect(px + 1.5, py + 1.5, P - 3, P - 3);
+  // texto
+  const tx = px + P + 22, tw = w - tx - 18;
+  g.font = '500 15px "JetBrains Mono"'; g.fillStyle = on ? col : '#5d7a5a'; g.fillText(on ? '♪ SONANDO' : '❚❚ EN PAUSA', tx, 84);
+  g.font = '700 30px "Space Grotesk"'; g.fillStyle = HUESO;
+  const lin = envolver(g, s.titulo || '—', tw, 2);
+  lin.forEach((l, i) => g.fillText(l, tx, 122 + i * 36));
+  let y = 122 + lin.length * 36 + 4;
+  g.font = '500 22px "Space Grotesk"'; g.fillStyle = LIQUEN; g.fillText(recortar(g, s.artista || '', tw), tx, y);
+  if (s.album) { g.font = '500 15px "JetBrains Mono"'; g.fillStyle = '#5d7a5a'; g.fillText(recortar(g, s.album, tw), tx, y + 28); }
+  // espectro: se mueve si suena, queda quieto en pausa
+  const n = 44, bw = (w - 36) / n, base = 392, amp = on ? 1 : .06;
+  g.fillStyle = col;
+  for (let i = 0; i < n; i++) {
+    const v = Math.max(.04, (Math.sin(t * 3.1 + i * .55) * .5 + .5) * (Math.sin(t * 1.7 + i * .23 + 2) * .35 + .65) * (1 - i / n * .5) * (.75 + .25 * Math.sin(t * 9 + i)) * amp);
+    const bh = v * 104;
+    for (let yy = 0; yy < bh; yy += 7) { g.globalAlpha = .3 + .7 * (yy / 104); g.fillRect(18 + i * bw, base - yy - 5, bw - 3, 5); }
+  }
+  g.globalAlpha = 1;
+  // lo que sigue
+  const sig = DS.estado && DS.estado.siguiente;
+  g.font = '700 14px "JetBrains Mono"'; g.fillStyle = '#5d7a5a'; g.fillText('SIGUIENTE', 18, 426);
+  g.font = '500 17px "Space Grotesk"'; g.fillStyle = sig ? '#9db39a' : '#2e422d';
+  g.fillText(recortar(g, sig ? `${sig.titulo} · ${sig.artista}` : '—', w - 140), 120, 426);
+  // progreso
+  const pos = DS.posicion(), dur = +s.duracion || 0, pr = dur ? pos / dur : 0;
+  g.font = '500 15px "JetBrains Mono"'; g.fillStyle = '#9db39a';
+  g.fillText(DS.tiempo(pos), 18, h - 36); g.textAlign = 'right'; g.fillText(dur ? DS.tiempo(dur) : '', w - 18, h - 36); g.textAlign = 'left';
+  g.fillStyle = '#132013'; g.fillRect(18, h - 26, w - 36, 6); g.fillStyle = col; g.fillRect(18, h - 26, (w - 36) * pr, 6);
+}
+
+/* --- CATStudio: la música adaptativa por capas (cuando DrageSound no está conectado) --- */
+const PISTAS = ['Project: Firefly — Base', 'Project: Firefly — Tensión', 'Fragmento escaneado — melodía', 'Project: Firefly — Combate', 'Pillar Pummel Reloaded — Vaporwave'];
+function drawCatStudio(g, w, h, t) {
   g.fillStyle = '#050a06'; g.fillRect(0, 0, w, h);
   g.fillStyle = '#0b140c'; g.fillRect(0, 0, w, 50);
   if (MASK) g.drawImage(logoVerdeChico, 14, 9, 30, 32);
@@ -505,6 +566,11 @@ const conectado = !!(window.CAT && (opt('canal') || opt('demo')));
 function pushMsg(m) { comms.msgs.push({ ...m, hora: new Date() }); if (comms.msgs.length > 12) comms.msgs.shift(); }
 for (let i = 0; i < 5; i++) pushMsg({ name: 'SYS', color: VERDE, text: SISTEMA[sistemaI++], sys: true });
 sistemaT = 5.5;
+if (window.DrageSound) DrageSound.on((tipo, s) => {
+  if (tipo !== 'cancion') return;
+  musicaCancion(s);
+  if (s) pushMsg({ tag: '♪ MÚSICA', color: musica.css, name: s.artista, text: `${s.titulo}${s.artista ? ' · ' + s.artista : ''}`, sys: true });
+});
 function textoAlerta(a) {
   switch (a.type) {
     case 'follow': return ['NUEVO TRIPULANTE', `${a.name} te sigue`];
@@ -678,6 +744,7 @@ function standee(img, alto) {
   const lateral = monitor(1.25, .8, 768, drawMusica); lateral.position.set(DX - 1.28, DY + .9, DZ + .05); lateral.rotation.y = .62; room.add(lateral);
   const comunic = monitor(2.75, 1.42, 1024, drawComms, { stand: false, k: 1.15 }); comunic.position.set(DX + .05, 5.2, BZ + .1); room.add(comunic);
   for (const b of brillos) if (b.m === comunic.userData.borde) b.chat = true;
+  for (const b of brillos) if (b.m === lateral.userData.borde) b.musica = true;
   for (const x of [-.9, .9]) prop(new THREE.BoxGeometry(.06, .06, .14), metal, DX + .05 + x, 5.2, BZ + .04);
 
   // teclado, mouse, taza, auriculares, bloque
@@ -880,6 +947,7 @@ luz('#0CEE00', 2.5, 3, 5.4, .2, -2.6);
 luz('#d6ffd8', 14, 16, 0, 7, 1.5);
 luz('#9dff8a', 3, 6, -5.2, 5.2, -1.4);
 void luzLetrero;
+const luzMusica = new THREE.PointLight(VERDE, 0, 5, 1.8); luzMusica.position.set(-5.55, 3.15, -3.35); scene.add(luzMusica);
 luces[0].ventana = true; luces.find((x) => x.l === luzLetrero).queda = true; // en el apagón queda la luz de la ventana y el letrero
 
 /* ================= alertas y chat ================= */
@@ -1060,10 +1128,14 @@ function frame(now) {
   dronT = Math.max(0, dronT - dt); dronK += ((dronT > 0 ? 1 : 0) - dronK) * Math.min(1, dt * 2.2);
   burbujaT = Math.max(0, burbujaT - dt); burbujaK += ((burbujaT > 0 ? 1 : 0) - burbujaK) * Math.min(1, dt * 1.5);
   vozNivel = window.NaveIA ? NaveIA.nivel() : 0;
+  musica.k += (((window.DrageSound && DrageSound.reproduciendo) ? 1 : 0) - musica.k) * Math.min(1, dt * 1.5);
+  luzMusica.color.copy(musica.col);
+  luzMusica.intensity = 7 * musica.k * (1 + .18 * Math.sin(t * 7.5)) * (1 - apK * .9);
   hemi.intensity = .55 * (1 - .75 * apK);
   scene.environmentIntensity = .12 * (1 - .7 * apK);
   for (const b of brillos) {
     tmpC.copy(b.base);
+    if (b.musica && musica.k > 0) { tmpC2.copy(musica.col).multiplyScalar(Math.max(b.base.r, b.base.g, b.base.b)); tmpC.lerp(tmpC2, musica.k); }
     if (temaK > 0) { tmpC2.copy(temaCol).multiplyScalar(Math.max(b.base.r, b.base.g, b.base.b)); tmpC.lerp(tmpC2, temaK); }
     b.m.color.copy(tmpC).multiplyScalar(beat * (b.letrero ? flick : 1 - apK * .62) * (b.chat ? 1 + chatPulso * 2.5 + vozNivel * 3 + dronK * 1.5 : 1) * (sir ? .5 + strobe : 1));
   }
