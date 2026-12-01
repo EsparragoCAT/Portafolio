@@ -26,7 +26,7 @@
        ?probarcanje=luces   dispara un canje de prueba al cargar · ?apagon=25 segundos de apagón
        las opciones de la voz (?ia=0, ?iavol=, ?iagrave=, ?iaefecto=, ?iatrabas=, ?iatrato=…) están en assets/nave-ia.js
      Orion en Dragetube: ?dtkey=CLAVE (API local de Dragetube) hace que Orion copie la luz de la nave
-       con sus filtros rápidos (apagón = Noche, raid = Rojo, colores, glitch en los arrebatos de la IA). Ver assets/dragetube.js */
+       con la luz de Dragetube 0.9.3 (o con filtros rápidos en versiones viejas): apagón, raid, colores, glitch en los arrebatos de la IA. Ver assets/dragetube.js */
   html, body { width: 100vw; height: 100vh; background: #020402; }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .fx { position: absolute; inset: 0; pointer-events: none;
@@ -924,7 +924,7 @@ function alerta(a) {
   tema = tm; temaT = tm.dur; temaCol.set(tm.c); tinteEl.style.background = tm.c;
   pulso = 1; pasaNave(tm.naves || 1);
   comms.alerta = textoAlerta(a); comms.alertaT = Math.min(tm.dur, 9);
-  if (window.Dragetube) Dragetube.color(tm.c, tm.dur);
+  if (window.Dragetube) { if (a.type === 'raid') Dragetube.raid(tm.dur); else Dragetube.color(tm.c, tm.dur); }
   anotar(a);
   if (tm.chispas) lanzarChispas();
 }
@@ -973,12 +973,12 @@ function canje(c) {
   let linea = '', mostrar = '';
   switch (kind) {
     case 'hablar': if (IA) { linea = IA.mensaje(c.name, c.text); mostrar = IA.limpiar(c.text, +opt('iamax', 200)); } break;
-    case 'luces': apagonDur = Math.max(5, +opt('apagon', 25)); apagonT = apagonDur; avisar({ tipo: 'luces', dur: apagonDur }); if (window.Dragetube) Dragetube.filtro('Noche', apagonDur); break;
+    case 'luces': apagonDur = Math.max(5, +opt('apagon', 25)); apagonT = apagonDur; avisar({ tipo: 'luces', dur: apagonDur }); if (window.Dragetube) Dragetube.apagon(apagonDur); break;
     case 'color': { const [hex, nombre, ok] = colorDe(c.text); ponerTema({ c: hex, dur: 40, k: .22 }); d.color = nombre; d.raro = !ok; break; }
     case 'gato': dronT = 7; if (window.Dragetube) Dragetube.emote('giro'); if (window.CAT) CAT.blip([[740, 0, .12], [990, .1, .1], [1320, .19, .22]], 'triangle', .07); break;
     case 'flota': pasaNave(3); break;
-    case 'alerta': ponerTema({ ...TEMAS_ALERTA.raid, dur: 9 }); break;
-    case 'chispas': ponerTema({ c: elegir(['#c6ff00', '#ff2d8f', '#14d4ff', '#ffc21a']), dur: 8, k: .08 }); lanzarChispas(); break;
+    case 'alerta': ponerTema({ ...TEMAS_ALERTA.raid, dur: 9 }); if (window.Dragetube) Dragetube.emote('susto'); break;
+    case 'chispas': ponerTema({ c: elegir(['#c6ff00', '#ff2d8f', '#14d4ff', '#ffc21a']), dur: 8, k: .08 }); lanzarChispas(); if (window.Dragetube) Dragetube.emote('saltito'); break;
     case 'agua': burbujaT = 12; if (window.Dragetube) Dragetube.emote('asentir'); break;
   }
   let arrebato = false;
@@ -989,7 +989,7 @@ if (window.NaveIA) {
   NaveIA.on('inicio', (it) => {
     comms.ia = it.o.info || { texto: it.texto }; comms.iaHasta = Infinity;
     // el arrebato va al final de la frase: ahí Orion hace glitch un par de segundos
-    if (it.o.arrebato && window.Dragetube) setTimeout(() => Dragetube.filtro('Glitch', 2), Math.min(9000, it.texto.length * 45));
+    if (it.o.arrebato && window.Dragetube) setTimeout(() => Dragetube.glitch(2), Math.min(9000, it.texto.length * 45));
   });
   NaveIA.on('fin', () => { comms.iaHasta = performance.now() / 1000 + 2.5; });
 }
