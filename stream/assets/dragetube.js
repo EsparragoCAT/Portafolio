@@ -7,10 +7,10 @@
      ?dtpuerto=7777    el puerto de Dragetube, si lo cambiaste
    En Dragetube tienen que estar prendidos el addon Stream y la API local.
 
-   Con Dragetube 0.9.3 o más nuevo usa /api/v1/ws y "temas": una macro con luz de escena + textura (+ emotes) que
-   vuelve sola a como estaba. El color de la nave tiñe la luz de Orion (no hace falta crear filtros). Con versiones viejas
-   usa /api/ws y filtros rápidos con estos nombres, si existen: Noche, Glitch, Rojo, Azul, Violeta, Rosa, Naranja y Amarillo.
-   Con la versión nueva esos filtros no se usan (sumados a la luz quedaba exagerado). */
+   Orion reacciona con filtros rápidos del avatar: Noche (apagón), Glitch (arrebato de la IA) y Rojo, Azul, Violeta,
+   Rosa, Naranja y Amarillo (colores de la nave). Son un tinte de color: lo más liviano que tiene Dragetube.
+   La luz y las texturas de la 0.9.3 (tema(), luz(), textura()) siguen disponibles pero la nave no las usa: se dibujan
+   con filtros SVG (ruido, relieve, sombra desenfocada) que Meld recalcula en cada cuadro y bajaban los fps en juego. */
 window.Dragetube = (function () {
   const q = new URLSearchParams(location.search);
   // lo que va después del # (token, clave de Dragetube) también cuenta, y no sale de la PC: el servidor nunca lo recibe
@@ -144,24 +144,17 @@ window.Dragetube = (function () {
       despues: [{ tipo: 'emote', valor: 'susto' }],
     }),
   };
-  // la nave cambió de color: Orion toma esa luz
+  // la nave cambió de color: Orion toma ese tinte (verde, blanco y gris: no se toca)
   function color(hex, segundos) {
     const f = filtroDeColor(hex);
-    if (!f) return false; // verde de siempre: no tocar
-    return nuevo() ? tema(TEMAS.color(hex), segundos) : filtro(f, segundos);
+    return f ? filtro(f, segundos) : false;
   }
   // apagón de la nave: Orion queda en penumbra azul
-  function apagon(segundos) {
-    return nuevo() ? tema(TEMAS.apagon(), segundos || 20) : filtro('Noche', segundos);
-  }
-  // arrebato de la IA: un segundo de estática verde sobre Orion, como interferencia
-  function glitch() {
-    if (!nuevo()) return tiene('Glitch') ? filtro('Glitch', 2) : false;
-    return textura({ valor: 'grano', color: '0CEE00', intensidad: .3, mezcla: 'luz suave', tamano: 48, velocidad: 160, segundos: 1 });
-  }
-  // raid: alarma roja, Orion se asusta y gira
+  const apagon = (segundos) => filtro('Noche', segundos || 20);
+  // arrebato de la IA: un segundo de colores corridos
+  const glitch = () => filtro('Glitch', 1);
+  // raid: tinte rojo y Orion se asusta
   function raid(segundos) {
-    if (nuevo()) return tema(TEMAS.raid(), segundos || 12);
     filtro('Rojo', segundos || 12);
     return emote('susto');
   }
