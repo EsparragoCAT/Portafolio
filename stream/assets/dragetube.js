@@ -8,8 +8,9 @@
    En Dragetube tienen que estar prendidos el addon Stream y la API local.
 
    Con Dragetube 0.9.3 o más nuevo usa /api/v1/ws y "temas": una macro con luz de escena + textura (+ emotes) que
-   vuelve sola a como estaba. El color de la nave tiñe la luz y la textura de Orion (no hace falta crear filtros). Con versiones viejas usa /api/ws y filtros rápidos con estos nombres, si existen:
-   Noche, Glitch, Rojo, Azul, Violeta, Rosa, Naranja y Amarillo. Si el avatar tiene uno de esos filtros, también se usa. */
+   vuelve sola a como estaba. El color de la nave tiñe la luz de Orion (no hace falta crear filtros). Con versiones viejas
+   usa /api/ws y filtros rápidos con estos nombres, si existen: Noche, Glitch, Rojo, Azul, Violeta, Rosa, Naranja y Amarillo.
+   Con la versión nueva esos filtros no se usan (sumados a la luz quedaba exagerado). */
 window.Dragetube = (function () {
   const q = new URLSearchParams(location.search);
   // lo que va después del # (token, clave de Dragetube) también cuenta, y no sale de la PC: el servidor nunca lo recibe
@@ -120,62 +121,48 @@ window.Dragetube = (function () {
   }
   /* --- temas: luz + textura (+ emotes) en una sola macro; cada pieza vuelve sola a como estaba --- */
   const limpio = (o) => { const p = {}; for (const [k, v] of Object.entries(o)) if (v != null) p[k] = k === 'color' || k === 'sombra_color' ? String(v).replace('#', '') : v; return p; };
-  let temaLuz = null, temaHasta = 0; // la luz del tema que está puesto, para volver a ella después del parpadeo
   function tema(t, segundos) {
     const s = seg(segundos, 10), pasos = [];
-    if (t.luz) { temaLuz = t.luz; temaHasta = Date.now() + s * 1000; }
     if (t.luz) pasos.push(limpio({ tipo: 'luz', valor: 'on', ...t.luz, segundos: s }));
     if (t.textura) pasos.push(limpio({ tipo: 'textura', ...t.textura, segundos: s }));
     for (const p of t.despues || []) pasos.push(p);
     return macro(pasos);
   }
+  // la luz de Dragetube no tiñe sola: se ve sobre una textura. Con nubes suaves del color, Orion sigue verde y el color le cae encima
   const TEMAS = {
     color: (hex) => ({
-      luz: { color: hex, intensidad: .85, direccion: 'arriba', altura: 35 },
-      textura: { valor: 'nubes', color: hex, intensidad: .35, mezcla: 'luz suave', velocidad: 18, direccion: 0 },
+      luz: { color: hex, intensidad: .6, direccion: 'arriba', altura: 40 },
+      textura: { valor: 'nubes', color: hex, intensidad: .22, mezcla: 'luz suave', velocidad: 8, direccion: 0 },
     }),
     apagon: () => ({
-      luz: { color: '2a3cff', intensidad: .9, direccion: 'abajo', altura: 15, sombra: 'on', sombra_opacidad: .7, sombra_largo: 60 },
-      textura: { valor: 'grano', color: '0b1030', intensidad: .55, mezcla: 'multiplicar', tamano: 96, velocidad: 0 },
+      luz: { color: '3a4cff', intensidad: .55, direccion: 'abajo', altura: 20, sombra: 'on', sombra_opacidad: .45, sombra_largo: 40 },
+      textura: { valor: 'grano', color: '0b1030', intensidad: .3, mezcla: 'multiplicar', tamano: 96, velocidad: 0 },
     }),
     raid: () => ({
-      luz: { color: 'ff2020', intensidad: 1, direccion: 'derecha', altura: 25, sombra: 'on' },
-      textura: { valor: 'metal', color: 'ff2020', intensidad: .45, mezcla: 'luz suave', velocidad: 140, direccion: 90 },
-      despues: [{ tipo: 'emote', valor: 'susto' }, { esperar: 1.2 }, { tipo: 'emote', valor: 'giro' }],
+      luz: { color: 'ff3020', intensidad: .65, direccion: 'derecha', altura: 30 },
+      textura: { valor: 'nubes', color: 'ff3020', intensidad: .22, mezcla: 'luz suave', velocidad: 30, direccion: 90 },
+      despues: [{ tipo: 'emote', valor: 'susto' }],
     }),
   };
   // la nave cambió de color: Orion toma esa luz
   function color(hex, segundos) {
     const f = filtroDeColor(hex);
     if (!f) return false; // verde de siempre: no tocar
-    if (tiene(f)) filtro(f, segundos);
-    return nuevo() ? tema(TEMAS.color(hex), segundos) : tiene(f) || (!estado && filtro(f, segundos));
+    return nuevo() ? tema(TEMAS.color(hex), segundos) : filtro(f, segundos);
   }
   // apagón de la nave: Orion queda en penumbra azul
   function apagon(segundos) {
-    if (tiene('Noche')) filtro('Noche', segundos);
-    if (nuevo()) return tema(TEMAS.apagon(), segundos || 20);
-    return tiene('Noche') || (!estado && filtro('Noche', segundos));
+    return nuevo() ? tema(TEMAS.apagon(), segundos || 20) : filtro('Noche', segundos);
   }
-  // arrebato de la IA: la luz titila blanca, se corta y vuelve verde (como un cortocircuito) y Orion niega con la cabeza
+  // arrebato de la IA: un segundo de estática verde sobre Orion, como interferencia
   function glitch() {
     if (!nuevo()) return tiene('Glitch') ? filtro('Glitch', 2) : false;
-    const L = (color, direccion, altura, intensidad) => ({ tipo: 'luz', valor: 'on', color, direccion, altura, intensidad });
-    const blanca = L('eafff0', 'arriba', 60, 1), cortada = L('101820', 'abajo', 10, .95), verde = L('0CEE00', 'abajo', 20, 1);
-    const resta = Math.round((temaHasta - Date.now()) / 1000);
-    const volver = temaLuz && resta > 1 ? limpio({ tipo: 'luz', valor: 'on', ...temaLuz, segundos: resta }) : { tipo: 'luz', valor: 'ajustes' };
-    return macro([
-      { tipo: 'emote', valor: 'negar' },
-      blanca, { esperar: .25 }, cortada, { esperar: .2 }, verde, { esperar: .3 },
-      cortada, { esperar: .15 }, blanca, { esperar: .2 }, verde, { esperar: .35 },
-      volver,
-    ]);
+    return textura({ valor: 'grano', color: '0CEE00', intensidad: .3, mezcla: 'luz suave', tamano: 48, velocidad: 160, segundos: 1 });
   }
   // raid: alarma roja, Orion se asusta y gira
   function raid(segundos) {
-    if (tiene('Rojo')) filtro('Rojo', segundos || 12);
     if (nuevo()) return tema(TEMAS.raid(), segundos || 12);
-    if (!estado) filtro('Rojo', segundos || 12);
+    filtro('Rojo', segundos || 12);
     return emote('susto');
   }
 

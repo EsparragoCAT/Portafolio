@@ -34,7 +34,7 @@
   .fx.limpio { background: radial-gradient(ellipse at 50% 45%, transparent 58%, rgba(0, 0, 0, .5) 100%); }
   /* color de la alerta encima de toda la escena (la raid lo tiñe todo de rojo) */
   .tinte { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: color; opacity: 0; }
-  .sirena { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at 50% 50%, transparent 45%, rgba(255, 20, 20, .55) 100%); }
+  .sirena { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at 50% 50%, transparent 45%, rgba(255, 20, 20, .34) 100%); }
   .boot { position: absolute; inset: 0; display: grid; place-items: center; background: #020402; transition: opacity 1.4s ease; font: 400 4.4vh/1 var(--pantalla); color: var(--verde); letter-spacing: .2em; text-shadow: var(--glow); }
   .boot.fuera { opacity: 0; }
 </style>
@@ -109,7 +109,7 @@ function logo(color, h) {
 }
 
 /* ================= escena ================= */
-const renderer = new THREE.WebGLRenderer({ antialias: !BAJA, powerPreference: 'high-performance' });
+const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
 renderer.setPixelRatio(BAJA ? .75 : Math.min(devicePixelRatio || 1, 1));
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -129,7 +129,8 @@ camera.position.copy(CAM); camera.lookAt(LOOK);
 
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), .42, .35, 1.05);
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), .4, .3, 1.05);
+bloom.setSize = ((f) => function (w, h) { return f.call(this, Math.round(w / 2), Math.round(h / 2)); })(bloom.setSize);
 if (!BAJA) composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
@@ -372,7 +373,7 @@ const pantallas = [];
 function pantalla(w, h, pxW, draw, k = 1.25) {
   const c = cnv(pxW, Math.round(pxW * h / w)); const t = tex(c);
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, toneMapped: false, color: new THREE.Color(k, k, k) }));
-  pantallas.push({ c, g: c.getContext('2d'), t, draw, mat: m.material, k });
+  pantallas.push({ c, g: c.getContext('2d'), t, draw, mat: m.material, k, cada: BAJA ? 1 / 6 : 1 / 12, ult: 0 });
   return m;
 }
 function monitor(w, h, pxW, draw, { stand = true, k } = {}) {
@@ -740,7 +741,7 @@ function standee(img, alto) {
   for (let i = 0; i < 3; i++) { prop(new THREE.BoxGeometry(.8, .012, .01), glow(VERDE, 1.4), DX + 1.05, .35 + i * .42, DZ + .68); }
   const led = prop(new THREE.SphereGeometry(.025, 8, 6), glow(BULBO, 4), DX + 1.4, 1.3, DZ + .68); led.userData.blink = 1;
 
-  const principal = monitor(1.95, 1.1, 1024, drawBitacora, { k: 1.05 }); principal.position.set(DX + .1, DY + 1.07, DZ - .35); principal.rotation.y = .06; room.add(principal);
+  const principal = monitor(1.95, 1.1, 1024, drawBitacora, { k: 1.05 }); pantallas[pantallas.length - 1].cada = 1 / 4; principal.position.set(DX + .1, DY + 1.07, DZ - .35); principal.rotation.y = .06; room.add(principal);
   const lateral = monitor(1.25, .8, 768, drawMusica); lateral.position.set(DX - 1.28, DY + .9, DZ + .05); lateral.rotation.y = .62; room.add(lateral);
   const comunic = monitor(2.75, 1.42, 1024, drawComms, { stand: false, k: 1.15 }); comunic.position.set(DX + .05, 5.2, BZ + .1); room.add(comunic);
   for (const b of brillos) if (b.m === comunic.userData.borde) b.chat = true;
@@ -939,7 +940,7 @@ const hemi = new THREE.HemisphereLight('#4a7a50', '#040805', .55); scene.add(hem
 const luces = [];
 const luz = (hex, I, dist, x, y, z) => { const l = new THREE.PointLight(hex, I, dist, 1.8); l.position.set(x, y, z); scene.add(l); luces.push({ l, base: I, col: l.color.clone() }); return l; };
 luz('#8affb0', 28, 15, 0, WCY, BZ + .9);
-luz('#35ff5a', 9, 6, -4.6, 3.1, -3.2);
+luz('#35ff5a', 9, 6, -4.6, 3.1, -3.2); luces[luces.length - 1].musical = true; // toma el color de la portada de lo que suena
 luz('#35ff5a', 6, 5, -4.7, 5.2, -4.2);
 const luzLetrero = luz('#0CEE00', 9, 6, 4.7, 5.6, -4.1);
 luz('#2bff4a', 7, 5, 3.4, 1.7, -3.5);
@@ -947,25 +948,26 @@ luz('#0CEE00', 2.5, 3, 5.4, .2, -2.6);
 luz('#d6ffd8', 14, 16, 0, 7, 1.5);
 luz('#9dff8a', 3, 6, -5.2, 5.2, -1.4);
 void luzLetrero;
-const luzMusica = new THREE.PointLight(VERDE, 0, 5, 1.8); luzMusica.position.set(-5.55, 3.15, -3.35); scene.add(luzMusica);
 luces[0].ventana = true; luces.find((x) => x.l === luzLetrero).queda = true; // en el apagón queda la luz de la ventana y el letrero
 
 /* ================= alertas y chat ================= */
 // cada alerta pinta la nave de su color; la raid es alerta roja con sirenas y una flota pasando por la ventana
 const TEMAS_ALERTA = {
   follow: { c: '#0CEE00', dur: 7, k: 0 },
-  sub: { c: '#c6ff00', dur: 9, k: .2, chispas: true },
-  gift: { c: '#ff2d8f', dur: 9, k: .22, chispas: true },
-  giftbomb: { c: '#ff2d8f', dur: 13, k: .28, chispas: true },
-  bits: { c: '#14d4ff', dur: 8, k: .22, chispas: true },
-  raid: { c: '#ff2020', dur: 16, k: .6, sirena: true, naves: 3 }
+  sub: { c: '#c6ff00', dur: 9, k: .1, chispas: true },
+  gift: { c: '#ff2d8f', dur: 9, k: .1, chispas: true },
+  giftbomb: { c: '#ff2d8f', dur: 13, k: .14, chispas: true },
+  bits: { c: '#14d4ff', dur: 8, k: .1, chispas: true },
+  raid: { c: '#ff2020', dur: 16, k: .3, sirena: true, naves: 3 }
 };
 let pulso = 0, chatPulso = 0, tema = null, temaT = 0, temaK = 0;
 const temaCol = new THREE.Color(VERDE), tmpC = new THREE.Color(), tmpC2 = new THREE.Color();
 const tinteEl = document.getElementById('tinte'), sirenaEl = document.getElementById('sirena');
 
 // sirenas: dos luces rojas girando y una baliza en el techo (apagadas hasta la raid)
-const sirenas = [0, 1].map(() => { const l = new THREE.PointLight('#ff2a1a', 0, 12, 1.6); scene.add(l); return l; });
+// solo están en la escena durante la raid: apagadas igual costaban en cada píxel (los shaders de las dos variantes se compilan al cargar)
+const sirenas = [0, 1].map(() => new THREE.PointLight('#ff2a1a', 0, 12, 1.6));
+let sirenasEn = false;
 const balizaM = new THREE.MeshBasicMaterial({ color: new THREE.Color(0, 0, 0), toneMapped: false });
 {
   const b = new THREE.Group(); b.position.set(0, RH, -.6); room.add(b);
@@ -974,7 +976,7 @@ const balizaM = new THREE.MeshBasicMaterial({ color: new THREE.Color(0, 0, 0), t
 }
 
 // chispas que caen del techo en subs, regalos y bits
-const CHN = 360, chP = new Float32Array(CHN * 3), chV = new Float32Array(CHN * 3);
+const CHN = 200, chP = new Float32Array(CHN * 3), chV = new Float32Array(CHN * 3);
 const chG = new THREE.BufferGeometry(); chG.setAttribute('position', new THREE.BufferAttribute(chP, 3));
 const chM = new THREE.PointsMaterial({ size: .07, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
 const chispas = new THREE.Points(chG, chM); chispas.frustumCulled = false; room.add(chispas);
@@ -1084,9 +1086,11 @@ addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
 });
+// precompila los materiales con y sin las sirenas: así la primera raid no traba la escena
+try { scene.add(...sirenas); renderer.compile(scene, camera); scene.remove(...sirenas); renderer.compile(scene, camera); } catch (e) {}
 const step = 1000 / +opt('fps', 30);
 const t0 = performance.now();
-let last = -1e9, lastScr = 0, prevT = 0;
+let last = -1e9, prevT = 0;
 /* parpadeo del letrero calculado con el reloj: pngtuber.html usa la misma cuenta y Orion parpadea a la vez */
 const hash = (x) => { const s = Math.sin(x * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 function neon(ms) {
@@ -1119,7 +1123,7 @@ function frame(now) {
   const sir = tema && tema.sirena ? temaK : 0;
   const strobe = Math.sin(t * 9) * .5 + .5;
   const flick = neon(Date.now());
-  const beat = 1 + pulso * (1.2 + Math.sin(t * 14) * .5);
+  const beat = 1 + pulso * (.5 + Math.sin(t * 14) * .15);
   // canjes: apagón (parpadea al cortarse y al volver), dron de fiesta, burbujas, voz de la IA
   apagonT = Math.max(0, apagonT - dt);
   const cortando = apagonT > apagonDur - .9 || (apagonT > 0 && apagonT < .7);
@@ -1129,23 +1133,29 @@ function frame(now) {
   burbujaT = Math.max(0, burbujaT - dt); burbujaK += ((burbujaT > 0 ? 1 : 0) - burbujaK) * Math.min(1, dt * 1.5);
   vozNivel = window.NaveIA ? NaveIA.nivel() : 0;
   musica.k += (((window.DrageSound && DrageSound.reproduciendo) ? 1 : 0) - musica.k) * Math.min(1, dt * 1.5);
-  luzMusica.color.copy(musica.col);
-  luzMusica.intensity = 7 * musica.k * (1 + .18 * Math.sin(t * 7.5)) * (1 - apK * .9);
   hemi.intensity = .55 * (1 - .75 * apK);
   scene.environmentIntensity = .12 * (1 - .7 * apK);
   for (const b of brillos) {
     tmpC.copy(b.base);
     if (b.musica && musica.k > 0) { tmpC2.copy(musica.col).multiplyScalar(Math.max(b.base.r, b.base.g, b.base.b)); tmpC.lerp(tmpC2, musica.k); }
     if (temaK > 0) { tmpC2.copy(temaCol).multiplyScalar(Math.max(b.base.r, b.base.g, b.base.b)); tmpC.lerp(tmpC2, temaK); }
-    b.m.color.copy(tmpC).multiplyScalar(beat * (b.letrero ? flick : 1 - apK * .62) * (b.chat ? 1 + chatPulso * 2.5 + vozNivel * 3 + dronK * 1.5 : 1) * (sir ? .5 + strobe : 1));
+    b.m.color.copy(tmpC).multiplyScalar(beat * (b.letrero ? flick : 1 - apK * .62) * (b.chat ? 1 + chatPulso * 1.2 + vozNivel * 1.6 + dronK * .8 : 1) * (sir ? .7 + .5 * strobe : 1));
   }
   bulboM.color.multiplyScalar(.8 + .2 * Math.sin(t * 1.6));
-  for (const { l, base, col, ventana, queda } of luces) { l.intensity = base * (1 + pulso * .8) * (sir ? .3 + .7 * strobe : 1) * (queda ? 1 : 1 - apK * (ventana ? .45 : .9)); l.color.copy(col).lerp(temaCol, temaK * .85); }
+  for (const { l, base, col, ventana, queda, musical } of luces) {
+    l.intensity = base * (1 + pulso * .35) * (sir ? .55 + .45 * strobe : 1) * (queda ? 1 : 1 - apK * (ventana ? .45 : .9));
+    l.color.copy(col);
+    if (musical && musica.k > 0) { l.color.lerp(musica.col, musica.k * .7); l.intensity *= 1 + musica.k * (.25 + .12 * Math.sin(t * 7.5)); }
+    l.color.lerp(temaCol, temaK * .7);
+  }
   luzLetrero.intensity *= flick;
-  sirenas.forEach((l, i) => { const a = t * 4 + i * Math.PI; l.position.set(Math.cos(a) * 2.6, 6.6, -.6 + Math.sin(a) * 2.6); l.intensity = sir * 45; });
+  if ((sir > .001) !== sirenasEn) { sirenasEn = !sirenasEn; for (const l of sirenas) sirenasEn ? scene.add(l) : scene.remove(l); }
+  sirenas.forEach((l, i) => { const a = t * 4 + i * Math.PI; l.position.set(Math.cos(a) * 2.6, 6.6, -.6 + Math.sin(a) * 2.6); l.intensity = sir * 24; });
   balizaM.color.setRGB(3, .2, .1).multiplyScalar(.06 + sir * (.4 + .8 * strobe));
-  tinteEl.style.opacity = tema ? (temaK * tema.k).toFixed(3) : '0';
-  sirenaEl.style.opacity = (sir * (.25 + .75 * strobe)).toFixed(3);
+  // las capas de tinte y sirena se sacan del todo cuando no se usan: aun invisibles, el mix-blend-mode cuesta en cada cuadro
+  const tinteO = tema ? temaK * tema.k : 0, sirenaO = sir * (.3 + .45 * strobe);
+  tinteEl.style.display = tinteO > .002 ? '' : 'none'; tinteEl.style.opacity = tinteO.toFixed(3);
+  sirenaEl.style.display = sirenaO > .002 ? '' : 'none'; sirenaEl.style.opacity = sirenaO.toFixed(3);
   for (const s of pantallas) { s.mat.color.setScalar(s.k); if (temaK > 0) s.mat.color.lerp(tmpC.copy(temaCol).multiplyScalar(s.k), temaK * .35); }
   // chispas
   if (chispasT > 0) {
@@ -1197,9 +1207,10 @@ function frame(now) {
   pp.needsUpdate = true;
 
   // pantallas a ~12 fps
-  if (t - lastScr > 1 / 12) {
-    const sdt = t - lastScr; lastScr = t;
-    for (const s of pantallas) { s.draw(s.g, s.c.width, s.c.height, t, sdt); s.t.needsUpdate = true; }
+  for (const s of pantallas) {
+    if (t - s.ult < s.cada) continue;
+    const sdt = Math.min(1, t - s.ult); s.ult = t;
+    s.draw(s.g, s.c.width, s.c.height, t, sdt); s.t.needsUpdate = true;
   }
   renderer.info.reset();
   composer.render();

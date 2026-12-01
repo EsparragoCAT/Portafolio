@@ -16,7 +16,7 @@ window.DrageSound = (function () {
   const clave = () => String(opt('dskey', '')).trim();
   const API = () => `http://127.0.0.1:${+opt('dspuerto', 7766) || 7766}`;
 
-  let es = null, timer = 0, demoT = 0, conectado = false, estado = null, previoId = null;
+  let es = null, timer = 0, demoT = 0, conectado = false, estado = null, previoId = null, espera = 5000;
   const oyentes = [];
   const avisar = (tipo, d) => oyentes.forEach((f) => { try { f(tipo, d); } catch (e) {} });
 
@@ -33,12 +33,12 @@ window.DrageSound = (function () {
     if (!clave()) { conectado = false; return; }
     try { es = new EventSource(`${API()}/v1/eventos?clave=${encodeURIComponent(clave())}`); } catch (e) { es = null; return; }
     const este = es;
-    es.onopen = () => { conectado = true; avisar('conexion', true); };
+    es.onopen = () => { conectado = true; espera = 5000; avisar('conexion', true); };
     es.addEventListener('sonando', (e) => { try { recibir(JSON.parse(e.data)); } catch (err) {} });
     es.onerror = () => {
       if (conectado) { conectado = false; avisar('conexion', false); }
       // clave mala (401) o DrageSound cerrado: EventSource se rinde solo, así que reintento a mano
-      if (este.readyState === 2) { este.close(); if (es === este) es = null; timer = setTimeout(conectar, 10000); }
+      if (este.readyState === 2) { este.close(); if (es === este) es = null; timer = setTimeout(conectar, espera); espera = Math.min(espera * 2, 60000); }
     };
   }
 
