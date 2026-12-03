@@ -5,7 +5,8 @@
      en tu propio chat, "!test" o "!test sub|gift|giftbomb|bits|raid|follow" dispara una alerta (solo vos o mods).
    - Puntos del canal: con el mismo token (permiso channel:read:redemptions) llega un evento 'canje' por cada recompensa
      canjeada: { titulo, name, text, costo }. "!canje luces" (o hablar, color rojo, gato, flota, alerta, chispas, agua)
-     simula uno, y "!callar" corta la voz de la nave (solo vos o mods). */
+     simula uno, y "!callar" corta la voz de la nave (solo vos o mods).
+   - "!viendo Título | Canal" cambia el título del marco de reacción (solo vos o mods). */
 window.CAT = (function () {
   const q = new URLSearchParams(location.search);
   // lo que va después del # (token, clave de Dragetube) también cuenta, y no sale de la PC: el servidor nunca lo recibe
@@ -54,6 +55,9 @@ window.CAT = (function () {
       const cj = text.trim().match(/^!canje\s+(\S+)(?:\s+(.+))?$/i);
       if (boss && cj) { emit('canje', demoCanje(cj[1].toLowerCase(), cj[2], t.id)); return; }
       if (boss && /^!(callar|silencio|skip)(\s|$)/i.test(text.trim())) { emit('callar', {}); return; }
+      // marco de reacción: "!viendo Título del video | Canal" cambia lo que dice; "!viendo" solo lo borra
+      const vi = text.trim().match(/^!viendo(?:\s+(.*))?$/i);
+      if (boss && vi) { const [titulo, de] = (vi[1] || '').split('|').map((s) => s.trim()); emit('viendo', { titulo: titulo || '', de: de || '' }); return; }
       emit('chat', msg);
       if (msg.bits) emit('alert', { type: 'bits', name: msg.name, amount: msg.bits, text: text.replace(/\b[a-z]+\d+\b/gi, '').trim() });
       return;

@@ -43,6 +43,8 @@
   .fu-cab { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 14px 16px 10px; }
   .fu-cab b { font: 700 15px/1.2 var(--display); }
   .fu-cab span { font: 400 20px/1 var(--pantalla); color: var(--verde); }
+  .fu-nota { margin: 0; padding: 0 16px 10px; font: 500 12px/1.5 var(--mono); color: var(--liquen); }
+  .fu-nota b { color: var(--verde); font-weight: 500; }
   .vista { position: relative; overflow: hidden; background: repeating-conic-gradient(#0d150d 0 25%, #0a110a 0 50%) 0 0 / 22px 22px; border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); }
   .vista iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; pointer-events: none; background: transparent; }
   .fu-url { display: grid; grid-template-columns: 1fr auto; gap: 6px; padding: 12px 16px 4px; }
@@ -252,6 +254,11 @@
       ops: [['titulo', 'Título propio', 'text', ''], ['sub', 'Bajada', 'text', '']] },
     { id: 'camara', name: 'Marco de cámara', size: [960, 540], file: 'camara.html',
       ops: [['nombre', 'Nombre', 'text', 'ESPARRAGO'], ['abajo', 'Texto de abajo', 'text', 'A CAT SIGNATURE'], ['redondo', 'Esquinas redondas', 'check', false]] },
+    { id: 'reaccion', name: 'Escena: reacción a videos', size: [1920, 1080], file: 'reaccion.html',
+      // dónde van el video, la cámara y el chat (debajo de esta capa los dos primeros, encima el chat)
+      nota: () => { const r = (x, y, w, h) => `<b>${[x, y, w, h].map((n) => Math.round(n * K())).join(' · ')}</b>`;
+        return `Video debajo: ${r(32, 88, 1344, 756)}<br>Cámara debajo: ${r(1408, 88, 480, 270)}<br>Chat encima (sin fondo ni título): ${r(1408, 440, 480, 560)}<br>x · y · ancho · alto. En vivo, "!viendo Título | Canal" en tu chat cambia el título.`; },
+      ops: [['titulo', 'Qué estás viendo', 'text', ''], ['de', 'De (canal o autor)', 'text', ''], ['nombre', 'Nombre de la cámara', 'text', 'ESPARRAGO'], ['pie', 'Texto chico de la firma', 'text', 'YOUTUBE @ESPARRAGOH']] },
     { id: 'musica', name: 'Música (DrageSound)', size: [720, 180], file: 'musica.html', local: true,
       ops: [['mostrar', 'Mostrar', 'select', 'siempre', ['siempre', 'cambio']], ['segundos', 'Segundos a la vista (con "cambio")', 'number', 12], ['pausa', 'En pausa', 'select', 'ocultar', ['ocultar', 'mostrar']], ['lado', 'Entra por', 'select', 'izq', ['izq', 'der']], ['color', 'Color de la portada', 'check', true]] },
     { id: 'barra', name: 'Barra inferior', size: [1920, 64], file: 'barra.html', twitch: true,
@@ -317,7 +324,7 @@
   const box = $('#fuentes');
   box.innerHTML = FU.map((f) => `
     <article class="fuente" data-f="${f.id}">
-      <div class="fu-cab"><b>${f.name}</b><span>${sz(f)[0]}×${sz(f)[1]}</span></div>
+      <div class="fu-cab"><b>${f.name}</b><span>${sz(f)[0]}×${sz(f)[1]}</span></div>${f.nota ? `<p class="fu-nota">${f.nota()}</p>` : ''}
       <div class="vista" style="aspect-ratio:${sz(f)[0]}/${Math.max(sz(f)[1], sz(f)[0] / 6)}"><iframe title="Vista previa: ${f.name}" width="${sz(f)[0]}" height="${sz(f)[1]}"></iframe></div>
       <div class="fu-url"><input type="text" readonly aria-label="URL de ${f.name}"><button class="btn pri" type="button" data-copy>Copiar</button></div>
       <div class="fu-op"><div class="campos">${f.ops.map(([k, lbl, type, def, choices]) => {
