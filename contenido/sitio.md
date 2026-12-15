@@ -15,7 +15,7 @@ soundcloud: https://soundcloud.com/esparragocat
 github: https://github.com/EsparragoCAT
 url: https://esparragocat.github.io/Portafolio/
 crt: scan
-contacto_endpoint:
+contacto_endpoint: https://formsubmit.co/ajax/77cf152411a0bd2d8cdf38171059fef4
 contacto_email:
 oficio_1: Game y level design | Mecánicas, progresión, balance de combate y economías.
 oficio_2: Storyteller | Lore, personajes, worldbuilding y ramas narrativas complejas.

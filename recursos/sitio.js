@@ -658,6 +658,8 @@
         try {
           const r = await fetch(destino, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ...datos, _subject: `Portafolio: ${datos.tipo} de ${datos.nombre}`, mensaje: resumen }) });
           if (!r.ok) throw 0;
+          const j = await r.json().catch(() => ({}));
+          if (j.success === false || j.success === 'false') throw 0;
           estado && (estado.textContent = tx('enviado', 'sent'));
           return decirYo(tx('Recibido. Te responderé por ' + datos.contacto + '. Gracias por escribir.', 'Got it. I will reply via ' + datos.contacto + '. Thanks for writing.'), () => chat.lastChild.classList.add('ok'));
         } catch (e) { /* cae al plan B */ }
