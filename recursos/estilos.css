@@ -1,0 +1,921 @@
+/* CAT · portafolio. Marca: manual v3 (verde #0CEE00 sobre noche).
+   Dos letras para leer (Unbounded para títulos, Space Grotesk para todo lo demás) y VT323 solo para pantallas: números y consola.
+   Todo lo que se mueve usa transform y opacity. */
+:root{
+  --noche:#070B07;--musgo:#111A11;--bosque:#1A261A;--linea:#263526;
+  --hueso:#EEF7EA;--liquen:#AEC3AA;--tenue:#62805E;--verde:#0CEE00;--sombra:#0A6B02;--marco:#0b100b;
+  --display:'Unbounded','Space Grotesk',system-ui,sans-serif;
+  --lectura:'Space Grotesk',system-ui,sans-serif;
+  --pantalla:'VT323',ui-monospace,monospace;
+  --codigo:'JetBrains Mono',ui-monospace,monospace;
+  /* cinco tamaños de texto y dos de pantalla */
+  --t-chico:13px;--t-cuerpo:16px;--t-lead:19px;--t-sub:22px;--t-xl:clamp(36px,4.4vw,64px);
+  --t-num:44px;--t-cli:20px;
+  --g:16px;              /* separación única entre ventanas */
+  --p:clamp(18px,2vw,28px); /* aire dentro de cada ventana */
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--marco);color:var(--hueso);font:400 var(--t-cuerpo)/1.55 var(--lectura);-webkit-font-smoothing:antialiased;scroll-padding-top:var(--g);scroll-behavior:smooth}
+body{padding:clamp(8px,1.6vw,22px) clamp(8px,1.6vw,22px) 76px;min-height:100svh}
+img,video{display:block;max-width:100%;height:auto}
+a{color:inherit;text-decoration:none}
+ul{list-style:none}
+::selection{background:var(--verde);color:var(--noche)}
+:focus-visible{outline:2px solid var(--verde);outline-offset:3px}
+code{font:500 .92em var(--lectura);background:var(--bosque);padding:1px 5px}
+.saltar,.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.saltar:focus{width:auto;height:auto;clip-path:none;left:12px;top:12px;z-index:99;background:var(--verde);color:var(--noche);padding:8px 12px}
+main{display:grid;gap:var(--g);outline:none}
+
+.chico{font-size:var(--t-chico);line-height:1.45;color:var(--liquen)}
+.lead{font-size:var(--t-lead);line-height:1.45;font-weight:500;max-width:46ch}
+.sub{font:700 var(--t-chico)/1 var(--display);text-transform:uppercase;letter-spacing:.04em;color:var(--liquen)}
+.v{color:var(--verde)}
+.num{font:400 var(--t-num)/.9 var(--pantalla);color:var(--verde)}
+.px{image-rendering:pixelated}
+
+/* El gato: una sola tinta, recortado con la máscara del logo. */
+.gato{display:inline-block;aspect-ratio:839/900;background:var(--verde);-webkit-mask:url(../assets/img/cat-mask.png) center/contain no-repeat;mask:url(../assets/img/cat-mask.png) center/contain no-repeat}
+
+/* ---------- el monitor ---------- */
+.tubo{max-width:1440px;margin:0 auto;background:var(--noche);border-radius:16px;padding:clamp(12px,1.8vw,24px);min-height:calc(100svh - 100px);transform-origin:50% 50%}
+.menu{display:flex;align-items:center;gap:12px 20px;padding:0 0 var(--g);view-transition-name:menu}
+.marca{display:flex;align-items:center;gap:8px;font:900 18px/1 var(--display)}
+.marca .gato{width:24px}
+.menu nav{display:flex;gap:2px;flex:1;justify-content:center;flex-wrap:wrap}
+.menu nav a{padding:7px 11px;color:var(--liquen);transition:color .25s var(--ease),background-color .25s var(--ease)}
+.menu nav a:hover{color:var(--hueso);background:var(--musgo)}
+.menu nav a[aria-current=page]{color:var(--verde);box-shadow:inset 0 -2px 0 var(--verde)}
+.ajustes{display:flex;align-items:center;gap:8px}
+/* idioma: muestra el actual en verde y el otro al lado; todo el bloque es el link */
+.idioma{display:inline-flex;background:var(--musgo);font:500 var(--t-chico)/1 var(--lectura);color:var(--liquen);transition:color .2s}
+.idioma span{background:var(--bosque);color:var(--verde)}
+
+
+.idioma{padding-right:10px;gap:10px;align-items:center}
+.idioma span{padding:8px 10px}
+.idioma:hover{color:var(--hueso)}
+.selector{display:inline-flex;background:var(--musgo)}
+.selector button{all:unset;cursor:pointer;font:500 var(--t-chico)/1 var(--lectura);padding:8px 10px;color:var(--liquen);transition:color .2s,background-color .2s}
+.selector button:hover{color:var(--hueso)}
+.selector button[aria-checked=true]{background:var(--verde);color:var(--noche)}
+.selector button:focus-visible{outline:2px solid var(--verde)}
+
+/* ---------- ventanas ---------- */
+.ventana{background:var(--musgo);display:flex;flex-direction:column;min-width:0;scroll-margin-top:var(--g)}
+.barra{display:flex;justify-content:space-between;align-items:center;gap:10px 18px;flex-wrap:wrap;background:var(--bosque);padding:11px var(--p);line-height:1.3;color:var(--liquen)}
+/* el título de cada ventana: la letra de títulos, legible, con el cuadrito verde de la nave */
+.barra-t{font:700 15px/1.2 var(--display);color:var(--hueso);display:flex;align-items:center;gap:10px;min-width:0}
+.barra-t::before{content:'';flex:none;width:8px;height:8px;background:var(--verde)}
+.barra-t a{color:var(--liquen);transition:color .2s}
+.barra-t a:hover{color:var(--verde)}
+.barra-d{display:flex;align-items:center;gap:16px;font-size:14px}
+.barra-d:empty{display:none}
+.barra a:hover{color:var(--hueso)}
+/* códigos de la nave (como en el stream): chiquitos y apagados, nunca compiten con el título */
+.cod{font:500 12px/1 var(--codigo);color:var(--tenue);letter-spacing:.02em;white-space:nowrap}
+.ventana>.cuerpo{padding:var(--p);display:grid;gap:var(--g);align-content:start;min-width:0;flex:1}
+
+/* dos ventanas del mismo ancho y la misma altura */
+.par{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--g);align-items:stretch}
+.par:has(>:only-child){grid-template-columns:1fr}
+
+.cab{display:grid;gap:10px}
+.titulo-pag,.nombre,.grande{font:900 var(--t-xl)/.95 var(--display);text-transform:uppercase;letter-spacing:-.01em;hyphens:none;overflow-wrap:normal;word-break:keep-all}
+.texto{display:grid;gap:12px;max-width:66ch}
+.texto h3{font:700 var(--t-cuerpo)/1.3 var(--display)}
+.texto ul{list-style:square;padding-left:1.1em;display:grid;gap:4px}
+.texto li::marker{color:var(--verde)}
+.texto blockquote{border-left:3px solid var(--verde);padding-left:14px;color:var(--liquen)}
+.texto pre{background:var(--noche);padding:14px;overflow:auto}
+.texto a{color:var(--verde)}
+
+/* ---------- botones: planos, esquinas rectas ---------- */
+.botones{display:flex;gap:8px;flex-wrap:wrap}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;font:600 15px/1 var(--lectura);padding:11px 16px;background:var(--bosque);color:var(--hueso);transition:background-color .25s var(--ease),color .25s var(--ease),transform .35s var(--ease);-webkit-tap-highlight-color:transparent}
+.btn:hover{background:var(--linea);transform:translateY(-2px)}
+.btn:active{transform:translateY(0);transition-duration:.08s}
+.btn:focus-visible{outline:2px solid var(--verde);outline-offset:3px}
+.btn.pri{background:var(--verde);color:var(--noche)}
+.btn.pri:hover{background:var(--hueso)}
+
+/* ---------- inicio ---------- */
+/* portada: captura grande a la izquierda, quién soy a la derecha, mitades iguales */
+.hero>.cuerpo{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,2.6vw,40px);align-items:stretch}
+.captura{position:relative;overflow:hidden;background:var(--noche);min-height:320px}
+.captura .capa-1{position:absolute;inset:-3%;width:106%;height:106%;max-width:none;object-fit:cover;transform:translate3d(var(--px,0),var(--py,0),0) scale(var(--zs,1));transition:transform 1.2s var(--ease)}
+.captura:hover .capa-1{--zs:1.02}
+.captura figcaption{position:absolute;left:0;bottom:0;background:var(--noche);padding:6px 12px}
+.quien{display:grid;gap:18px;align-content:center;container-type:inline-size;min-width:0;padding:clamp(4px,1vw,16px) 0}
+.id{display:grid;gap:16px;justify-items:start}
+.retrato{position:relative;overflow:hidden;background:var(--sombra);aspect-ratio:1;width:clamp(72px,7vw,104px);flex:none}
+.retrato img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.1);mix-blend-mode:luminosity}
+.retrato::before{content:'';position:absolute;inset:0;background:var(--verde);mix-blend-mode:multiply;z-index:1}
+/* barrido del retrato: textura del manual de marca */
+.retrato::after{content:'';position:absolute;inset:0;z-index:2;background:repeating-linear-gradient(0deg,rgba(7,11,7,.5) 0 1px,transparent 1px 3px)}
+.nombre{font-size:min(84px,8.9cqi);white-space:nowrap;letter-spacing:-.02em}
+.credencial{display:grid;gap:6px;padding:12px 0;box-shadow:inset 0 1px 0 var(--linea),inset 0 -1px 0 var(--linea)}
+.credencial div{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:baseline}
+.credencial dt{font:500 12px/1.4 var(--codigo);color:var(--tenue);text-transform:uppercase}
+.credencial dd{font-weight:500}
+.bienvenida{color:var(--liquen);max-width:54ch}
+.bienvenida em{color:var(--hueso);font-style:normal}
+.bienvenida b{color:var(--verde);font-weight:600}
+.ficha{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;font-size:15px}
+.ficha dt{color:var(--liquen)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stats div{background:var(--noche);padding:12px 14px;display:grid;gap:4px}
+.stats span{font-size:var(--t-chico);color:var(--liquen)}
+.redes{display:flex;flex-wrap:wrap;gap:6px 18px}
+.redes a{color:var(--liquen);transition:color .2s}
+.redes a:hover{color:var(--verde)}
+.redes.col{flex-direction:column;font-size:15px}
+.pila{display:grid;gap:var(--g);align-content:start}
+
+.bento{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:clamp(120px,11vw,170px);gap:8px}
+.b{position:relative;overflow:hidden;background:var(--noche);display:block}
+.b img,.b video{width:100%;height:100%;object-fit:cover;transition:transform 1s var(--ease)}
+.b:hover img,.b:hover video{transform:scale(1.04)}
+.b.b-px img{object-fit:contain;padding:14px 14px 36px}
+.c6{grid-column:1/-1}
+.b .gato{position:absolute;inset:28%;width:auto}
+.b .et{position:absolute;left:0;bottom:0;background:var(--noche);padding:5px 10px;font-size:var(--t-chico);font-weight:500;transition:background-color .3s var(--ease),color .3s var(--ease)}
+.b:hover .et,.b:focus-visible .et{background:var(--verde);color:var(--noche)}
+.c2{grid-column:span 2}.c3{grid-column:span 3}.c4{grid-column:span 4}.r2{grid-row:span 2}
+
+/* filas: listas compactas (en qué ando, repos, tablero) */
+.filas{display:grid;gap:4px}
+.filas a,.filas li.r{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 14px;background:var(--noche);padding:10px 14px;transition:background-color .25s var(--ease),transform .35s var(--ease)}
+.filas a:not(:has(.ic)){grid-template-columns:1fr auto}
+.filas a:hover{background:var(--bosque);transform:translateX(4px)}
+.filas b{font-weight:600}
+.filas .chico{text-align:right}
+.ic img,.ic .gato{width:28px;height:28px;object-fit:cover}
+.repos .chico{text-align:left}
+.repos li.r{grid-template-columns:auto 1fr auto}
+.repos .d{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--liquen);font-size:var(--t-chico)}
+.repos a.n{all:unset;cursor:pointer;color:var(--verde);font-weight:600}
+.repos a.n:hover{text-decoration:underline}
+
+.verde{background:var(--verde);color:var(--noche)}
+.verde .barra{background:var(--sombra);color:var(--hueso)}
+.verde .barra-t::before{background:var(--hueso)}
+.cierre{grid-template-columns:1fr auto;align-items:end;gap:var(--g)}
+.cierre .lead{margin-top:10px}
+.verde .btn{background:var(--noche);color:var(--verde)}
+.verde .btn:hover{background:var(--hueso);color:var(--noche)}
+
+/* qué hago: seis oficios en dos filas */
+.oficios{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.oficios li{background:var(--noche);padding:16px 18px;display:grid;gap:6px;align-content:start;transition:background-color .3s var(--ease)}
+.oficios li:hover{background:var(--bosque)}
+.oficios b{font:700 16px/1.25 var(--display)}
+.oficios span{color:var(--liquen);font-size:15px;line-height:1.5}
+/* cierre: oscuro con la franja de peligro de la nave arriba */
+.cierre-v{position:relative}
+.cierre-v::after{content:'';position:absolute;left:0;right:0;bottom:0;height:6px;background:repeating-linear-gradient(-45deg,var(--verde) 0 10px,transparent 10px 20px);opacity:.85}
+.cierre-v .grande{color:var(--hueso)}
+.cierre-v .lead{color:var(--liquen)}
+.cierre-v .cuerpo{padding-bottom:calc(var(--p) + 10px)}
+
+/* ---------- reproductor ---------- */
+.rep .ahora{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;align-items:center}
+.rep .ahora .num{grid-row:span 2;min-width:2ch}
+.rep-t{font:700 var(--t-cuerpo)/1.2 var(--display)}
+.rep .capas{display:grid;gap:8px}
+.rep .capas label{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;font-size:var(--t-chico);color:var(--liquen)}
+.rep input[type=range]{width:100%;accent-color:var(--verde)}
+.eq{display:inline-flex;gap:3px;align-items:end;height:14px}
+.eq i{width:3px;height:100%;background:var(--verde);transform-origin:bottom;transform:scaleY(var(--n,.25));transition:transform .1s linear}
+.sonando .eq:not(.reactivo) i{animation:eq .9s ease-in-out infinite alternate}
+.eq i:nth-child(2){animation-delay:-.3s}.eq i:nth-child(3){animation-delay:-.6s}.eq i:nth-child(4){animation-delay:-.15s}.eq i:nth-child(5){animation-delay:-.45s}
+@keyframes eq{from{transform:scaleY(.2)}to{transform:scaleY(1)}}
+
+/* ---------- secciones ---------- */
+.filtros{display:flex;flex-wrap:wrap;gap:6px}
+.filtros button{all:unset;cursor:pointer;font-size:14px;padding:6px 12px;background:var(--noche);color:var(--liquen);transition:background-color .25s var(--ease),color .25s var(--ease)}
+.filtros button span{color:var(--verde);margin-left:2px}
+.filtros button:hover,.filtros button:focus-visible{color:var(--hueso);background:var(--bosque)}
+.filtros button[aria-pressed=true]{background:var(--verde);color:var(--noche)}
+.filtros button[aria-pressed=true] span{color:var(--noche)}
+.oculta{display:none!important}
+
+.grilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.card{display:grid;grid-template-rows:auto auto 1fr;background:var(--noche);transition:background-color .3s var(--ease),transform .45s var(--ease)}
+.card:hover,.card:focus-visible{background:var(--bosque);transform:translateY(-4px)}
+.card .m{display:block;aspect-ratio:16/10;overflow:hidden;background:#040704;position:relative}
+.card .m img,.card .m video{width:100%;height:100%;object-fit:cover;transition:transform 1s var(--ease)}
+.card:hover .m img,.card:hover .m video{transform:scale(1.04)}
+.card .m img.px{object-fit:contain;padding:16%}
+.card .m .gato{position:absolute;inset:30%;width:auto;opacity:.5}
+.card .t{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px 0}
+.card .t b{font:700 15px/1.25 var(--display)}
+.card .r{padding:6px 14px 14px;font-size:14px;line-height:1.45;color:var(--liquen)}
+.g-entero .card .m img{object-fit:contain;padding:6%}
+.g-lista{grid-template-columns:repeat(auto-fill,minmax(420px,1fr))}
+.g-lista .card{grid-template-columns:160px 1fr;grid-template-rows:auto 1fr}
+.g-lista .card .m{grid-row:span 2;aspect-ratio:auto;height:100%}
+
+.estado{font-size:12px;font-weight:500;padding:3px 8px;white-space:nowrap;background:var(--bosque);color:var(--liquen)}
+.estado::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:1px}
+.e-haciendo{background:var(--verde);color:var(--noche)}
+.e-haciendo::before{animation:latido 1.6s var(--ease) infinite}
+@keyframes latido{50%{opacity:.25}}
+.e-publicado{color:var(--verde)}
+.e-idea{color:var(--hueso)}
+
+.tabla{width:100%;border-collapse:collapse}
+.tabla th{text-align:left;font-size:var(--t-chico);font-weight:500;color:var(--liquen);padding:8px 12px}
+.tabla td{padding:10px 12px;border-top:1px solid var(--linea);vertical-align:middle}
+.tabla tbody tr{transition:background-color .25s var(--ease)}
+.tabla tbody tr:hover{background:var(--bosque)}
+.tabla td:first-child a{display:flex;align-items:center;gap:12px;white-space:nowrap}
+.tabla td:first-child b{font:700 15px/1.2 var(--display);transition:color .2s}
+.tabla td:first-child a:hover b{color:var(--verde)}
+.tabla .col-r{font-size:14px;color:var(--liquen);line-height:1.45}
+
+/* ---------- proyecto ---------- */
+.proy{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,2.4vw,36px);align-items:start}
+.proy.sin-media{grid-template-columns:minmax(0,1fr)}
+.proy.sin-media .proy-info{max-width:720px}
+.proy-info{display:grid;gap:16px;align-content:start}
+.proy-info .icono{width:56px;height:56px}
+.visor{display:grid;gap:8px}
+.visor-pant{background:#040704;display:grid;place-items:center;aspect-ratio:16/10;overflow:hidden}
+.visor-pant img,.visor-pant video{width:100%;height:100%;object-fit:contain}
+.visor-pant img.px{width:auto;height:60%}
+.miniaturas{display:flex;gap:6px;overflow-x:auto}
+.miniaturas button{all:unset;cursor:pointer;flex:none;width:84px;aspect-ratio:16/10;background:var(--noche);opacity:.5;transition:opacity .3s var(--ease)}
+.miniaturas button:hover,.miniaturas button[aria-pressed=true]{opacity:1}
+.miniaturas button[aria-pressed=true]{outline:2px solid var(--verde);outline-offset:-2px}
+.miniaturas img{width:100%;height:100%;object-fit:cover}
+.miniaturas img.px{object-fit:contain;padding:8px}
+.pasos{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+/* ---------- tablero ---------- */
+.tablero{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--g);align-items:start}
+.tablero .barra-t::before{display:none}
+.tablero .filas a{grid-template-columns:auto 1fr;padding:10px}
+.tablero .filas .chico{grid-column:2;text-align:left;margin-top:-4px}
+.tablero .filas .ic{grid-row:span 2}
+
+/* ---------- contacto ---------- */
+.chat-grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:var(--g);align-items:stretch}
+.chat-col{display:grid;gap:8px;min-width:0}
+.chat{display:grid;gap:10px;height:min(50vh,440px);min-height:260px;overflow-y:auto;align-content:start;padding:16px;background:var(--noche);overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--linea) transparent}
+.chat-lado{display:grid;gap:12px;align-content:start;background:var(--noche);padding:16px}
+.msg{max-width:78%;padding:10px 14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;animation:entra .5s var(--ease) both}
+.msg .quien{display:block;font-size:12px;margin-bottom:2px;color:var(--verde)}
+.msg.yo{justify-self:start;background:var(--musgo)}
+.msg.vos{justify-self:end;background:var(--bosque)}
+.msg.vos .quien{color:var(--liquen);text-align:right}
+.msg.sistema{justify-self:center;background:none;font-size:var(--t-chico);color:var(--liquen)}
+.msg.ok{background:var(--verde);color:var(--noche)}.msg.ok .quien{color:var(--noche)}
+.escribe{justify-self:start;font-size:var(--t-chico);color:var(--liquen);animation:entra .4s var(--ease) both}
+.escribe i{display:inline-block;font-style:normal;animation:salta 1s var(--ease) infinite}
+.escribe i:nth-child(2){animation-delay:.15s}.escribe i:nth-child(3){animation-delay:.3s}
+@keyframes salta{0%,60%,100%{transform:none}30%{transform:translateY(-3px)}}
+@keyframes entra{from{opacity:0;transform:translateY(10px)}}
+.chat-in{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;background:var(--noche);padding:8px 8px 8px 16px}
+.chat-in textarea{all:unset;font:400 var(--t-cuerpo)/1.5 var(--lectura);color:var(--hueso);caret-color:var(--verde);min-height:1.5em;max-height:200px;overflow:auto;white-space:pre-wrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px;min-height:0}
+.chips:empty{display:none}
+.chips button{all:unset;cursor:pointer;font-size:14px;padding:7px 12px;background:var(--bosque);animation:entra .45s var(--ease) both;transition:background-color .25s var(--ease),color .25s var(--ease)}
+.chips button:nth-child(2){animation-delay:.04s}.chips button:nth-child(3){animation-delay:.08s}.chips button:nth-child(4){animation-delay:.12s}.chips button:nth-child(5){animation-delay:.16s}
+.chips button:hover,.chips button:focus-visible{background:var(--verde);color:var(--noche)}
+
+/* ---------- pie y consola ---------- */
+.pie{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:calc(var(--g) * 2) 0 4px}
+.firma{display:flex;align-items:center;gap:10px;font:900 16px/1 var(--display);text-transform:uppercase}
+.firma .gato{width:22px}
+.consola{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#050805;padding:10px clamp(16px,2.4vw,32px) calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;font:400 var(--t-cli)/1.1 var(--pantalla);view-transition-name:consola}
+.consola label{color:var(--verde);white-space:nowrap}
+.consola input{all:unset;flex:1;min-width:60px;color:var(--hueso);caret-color:var(--verde)}
+.consola input::placeholder{color:var(--liquen);opacity:.7}
+.consola .resp{color:var(--liquen);max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.consola .resp a{color:var(--verde)}
+.consola .resp.abierta{position:absolute;left:clamp(16px,2.4vw,32px);right:clamp(16px,2.4vw,32px);bottom:100%;max-width:none;white-space:normal;background:#050805;padding:12px 14px;display:grid;gap:2px;max-height:50vh;overflow:auto;animation:entra .35s var(--ease) both}
+
+/* ---------- pantalla: OFF / SCAN / FULL (el barrido es parte del manual de marca) ---------- */
+#crt-capa{position:fixed;inset:0;pointer-events:none;z-index:60;display:none;view-transition-name:crt}
+.crt-scan #crt-capa{display:block;background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transparent 1px 3px)}
+.crt-full #crt-capa{display:block;background:repeating-linear-gradient(0deg,rgba(0,0,0,.26) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,.5) 100%);animation:titila 8s steps(1) infinite}
+@keyframes titila{0%,97%,99%{opacity:1}98%{opacity:.85}}
+.crt-off .retrato::after{display:none}
+/* visor 3D: la portada se ve hasta que el modelo está listo */
+.m3d{background:var(--noche);aspect-ratio:4/3.4;overflow:hidden}
+.m3d canvas,.m3d .m3d-poster{position:absolute;inset:0;width:100%;height:100%}
+.m3d canvas{display:block;cursor:grab;touch-action:pan-y;opacity:0;transition:opacity .6s var(--ease)}
+.m3d canvas:active{cursor:grabbing}
+.m3d .m3d-poster{object-fit:contain;transition:opacity .6s var(--ease)}
+.m3d.listo canvas{opacity:1}.m3d.listo .m3d-poster{opacity:0}
+.m3d-ayuda{position:absolute;left:12px;bottom:10px;z-index:2;pointer-events:none;transition:opacity .5s var(--ease)}
+.m3d.tocado .m3d-ayuda,.m3d:not(.listo) .m3d-ayuda{opacity:0}
+.m3d-ctrl{display:grid;gap:10px}
+.m3d-grupo[hidden]{display:none}
+.m3d-grupo{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px 16px;align-items:start}
+.m3d-grupo>.chico{padding-top:5px;font-size:15px}
+.proy-info:has(.m3d-ctrl) .ficha{grid-template-columns:64px 1fr}
+.fila{display:flex;flex-wrap:wrap;gap:6px}
+.fila button{all:unset;cursor:pointer;font-size:14px;padding:5px 11px;background:var(--noche);color:var(--liquen);transition:background-color .25s var(--ease),color .25s var(--ease),transform .25s var(--ease)}
+.fila button:hover,.fila button:focus-visible{color:var(--hueso);background:var(--bosque)}
+.fila button:active{transform:scale(.96)}
+.fila button[aria-pressed=true]{background:var(--verde);color:var(--noche)}
+.m3d-fotos{margin-top:14px}
+.m3d-fotos a{flex:none;width:120px;aspect-ratio:16/10;background:var(--noche);opacity:.75;transition:opacity .3s var(--ease)}
+.m3d-fotos a:hover,.m3d-fotos a:focus-visible{opacity:1}
+
+/* videos de referencia (YouTube carga recién al tocar) */
+.refs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--g)}
+.yt{margin:0;display:grid;gap:8px}
+.yt button,.yt iframe{all:unset;display:block;position:relative;width:100%;aspect-ratio:16/9;background:#040704;cursor:pointer;overflow:hidden;border:0}
+.yt button img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
+.yt button:hover img,.yt button:focus-visible img{transform:scale(1.04)}
+.yt-play{position:absolute;left:50%;top:50%;width:64px;height:44px;margin:-22px 0 0 -32px;background:var(--verde);clip-path:polygon(0 0,100% 50%,0 100%);transform:scale(.62);transition:transform .35s var(--ease)}
+.yt button:hover .yt-play{transform:scale(.75)}
+.yt figcaption a{font-size:14px;color:var(--liquen)}
+.yt figcaption a:hover{color:var(--verde)}
+.card.enlace .t .chico{white-space:nowrap}
+.hud{position:relative}
+.hud::before,.hud::after,.hud>.hud-b::before,.hud>.hud-b::after{content:'';position:absolute;width:12px;height:12px;border-color:var(--verde);border-style:solid;pointer-events:none;z-index:3}
+.hud::before{top:-5px;left:-5px;border-width:2px 0 0 2px}.hud::after{top:-5px;right:-5px;border-width:2px 2px 0 0}
+.hud>.hud-b::before{bottom:-5px;left:-5px;border-width:0 0 2px 2px}.hud>.hud-b::after{bottom:-5px;right:-5px;border-width:0 2px 2px 0}
+.crt-off .hud::before,.crt-off .hud::after,.crt-off .hud>.hud-b::before,.crt-off .hud>.hud-b::after{display:none}
+
+/* ---------- movimiento ---------- */
+/* Cambio de página nativo: la anterior se desvanece, la nueva sube apenas. Menú y consola quedan quietos. */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:vt-sale .22s ease-out both}
+::view-transition-new(root){animation:vt-entra .5s var(--ease) both}
+@keyframes vt-sale{to{opacity:0;transform:translateY(-6px)}}
+@keyframes vt-entra{from{opacity:0;transform:translateY(10px)}}
+/* Encendido del tubo, solo la primera vez: una línea se abre en pantalla. */
+.encender .tubo{animation:enciende 1s var(--ease) both}
+@keyframes enciende{0%{transform:scale(.92,.006);opacity:0}30%{transform:scale(1,.006);opacity:1}100%{transform:none}}
+/* Entradas: cada bloque sube 14 px y aparece, una sola vez, escalonado por JS. */
+.js .rv{opacity:0;transform:translateY(14px)}
+.js .rv.in{opacity:1;transform:none;transition:opacity .7s var(--ease),transform .9s var(--ease);transition-delay:var(--d,0ms)}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .js .rv{opacity:1;transform:none}
+  ::view-transition-old(root),::view-transition-new(root){animation:none}
+}
+
+/* ---------- tablet y celular ---------- */
+@media (max-width:1100px){
+  .tablero{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:860px){
+  .par,.proy,.chat-grid{grid-template-columns:minmax(0,1fr)}
+  .hero>.cuerpo{grid-template-columns:minmax(0,1fr)}
+  .captura{aspect-ratio:16/9;min-height:0}
+  .cierre{grid-template-columns:1fr;align-items:start}
+  .oficios{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bento>.b:last-child:nth-child(odd){grid-column:1/-1}
+  .bento{grid-template-columns:repeat(2,1fr);grid-auto-rows:150px}.c3,.c4,.c6{grid-column:1/-1}.c2{grid-column:span 1}.r2{grid-row:span 1}
+  .consola .resp:not(.abierta){display:none}
+  .g-lista{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  body{padding:6px 6px 70px}
+  .tubo{border-radius:10px;padding:10px}
+  :root{--p:16px;--g:12px;--t-lead:17px;--t-num:38px}
+  .menu{display:grid;grid-template-columns:1fr auto}
+  .menu nav{grid-column:1/-1;order:3;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none}
+  .menu nav a:first-child{padding-left:0}
+  .menu nav a[aria-current=page]:first-child{padding-left:11px}
+  .menu nav a{white-space:nowrap}
+  .tablero{grid-template-columns:1fr}
+  .filtros{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .filtros button{white-space:nowrap}
+  .tabla thead{display:none}
+  .tabla tbody tr{display:grid;grid-template-columns:1fr auto;align-items:center;border-top:1px solid var(--linea)}
+  .tabla td{border:0;padding:6px 8px}
+  .tabla td:nth-child(3){order:2}
+  .tabla td:nth-child(2){order:3;grid-column:1/-1;padding:0 8px 8px 48px}
+  .tabla td:nth-child(4){display:none}
+  .g-lista .card{grid-template-columns:1fr}.g-lista .card .m{grid-row:auto;aspect-ratio:16/10}
+  .msg{max-width:92%}
+  .filas .chico{display:none}
+  .oficios{grid-template-columns:1fr}
+  .barra .cod{display:none}
+  .tablero .filas .chico{display:block}
+}
+
+/* =====================================================================
+   CAT-OS: el sitio es la pantalla de una PC vieja con monitor de tubo.
+   Barra de tareas arriba, carpetas en el escritorio, ventanas con barra
+   de título y borde biselado, letras de fósforo. Nada se mueve solo salvo
+   la cinta, y nada usa la placa más allá de transform y opacity.
+   ===================================================================== */
+:root{--bisel-luz:#34503a;--bisel-sombra:#020402;--fosforo:0 0 6px rgba(12,238,0,.45)}
+html{background:#050705}
+/* el monitor: carcasa gruesa con la pantalla redondeada adentro */
+.tubo{border:clamp(8px,1.2vw,16px) solid #10160f;border-radius:22px;box-shadow:inset 0 0 0 1px #1c281c,inset 0 0 80px rgba(0,0,0,.65),0 0 0 1px #000,0 24px 60px rgba(0,0,0,.6)}
+.placa{max-width:1440px;margin:10px auto 0;display:flex;align-items:center;justify-content:center;gap:10px;font:400 16px/1 var(--pantalla);color:var(--tenue);letter-spacing:.06em}
+.led{width:8px;height:8px;border-radius:50%;background:var(--verde);box-shadow:var(--fosforo)}
+
+/* barra de tareas */
+.menu{background:var(--musgo);padding:6px;margin-bottom:var(--g);box-shadow:inset 1px 1px 0 var(--bisel-luz),inset -1px -1px 0 var(--bisel-sombra);gap:8px 12px}
+.marca{font:400 24px/1 var(--pantalla);letter-spacing:.02em;padding:6px 12px;background:var(--bosque);box-shadow:inset 1px 1px 0 var(--bisel-luz),inset -1px -1px 0 var(--bisel-sombra)}
+.marca:hover{color:var(--verde)}
+.menu nav a{font:400 21px/1 var(--pantalla);letter-spacing:.02em;padding:7px 10px}
+.menu nav a[aria-current=page]{color:var(--noche);background:var(--verde);box-shadow:none}
+.reloj{font:400 22px/1 var(--pantalla);color:var(--verde);padding:0 6px;min-width:5ch;text-align:right}
+.reloj:empty{display:none}
+.idioma,.selector{box-shadow:inset 1px 1px 0 var(--bisel-luz),inset -1px -1px 0 var(--bisel-sombra)}
+.idioma span,.idioma,.selector button{font:400 18px/1 var(--pantalla)}
+
+/* ventanas */
+.ventana{box-shadow:inset 1px 1px 0 var(--bisel-luz),inset -1px -1px 0 var(--bisel-sombra),0 0 0 1px #000;padding:3px}
+.barra{background:var(--bosque);padding:6px 8px 6px 12px;gap:8px 14px;flex-wrap:nowrap}
+.barra-t{font:400 22px/1 var(--pantalla);letter-spacing:.02em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.barra-t::before{display:none}
+.nro{font:400 22px/1 var(--pantalla);color:var(--noche);background:var(--verde);padding:1px 5px}
+.barra-d{margin-left:auto;font-size:14px}
+.vbtn{display:flex;gap:3px;flex:none}
+.vbtn i{width:16px;height:14px;background:var(--musgo);box-shadow:inset 1px 1px 0 var(--bisel-luz),inset -1px -1px 0 var(--bisel-sombra);position:relative}
+.vbtn i:nth-child(1)::after{content:'';position:absolute;left:4px;right:4px;bottom:3px;height:2px;background:var(--liquen)}
+.vbtn i:nth-child(2)::after{content:'';position:absolute;inset:3px 4px;box-shadow:inset 0 2px 0 var(--liquen),inset 0 0 0 1px var(--liquen)}
+.vbtn i:nth-child(3)::after{content:'×';position:absolute;inset:0;display:grid;place-items:center;font:400 16px/1 var(--pantalla);color:var(--liquen)}
+.ventana>.cuerpo{background:var(--musgo)}
+.verde .barra,.cierre-v .barra{background:var(--sombra)}
+
+/* fósforo: con SCAN y FULL el verde brilla un poco, como en un tubo */
+.crt-scan .v,.crt-full .v,.crt-scan .num,.crt-full .num,.crt-scan .reloj,.crt-full .reloj,.crt-scan .consola label,.crt-full .consola label{text-shadow:var(--fosforo)}
+.crt-full .barra-t,.crt-full .marca{text-shadow:0 0 5px rgba(234,244,230,.3)}
+
+/* escritorio: carpetas a la izquierda, ventanas a la derecha */
+.escritorio{display:grid;grid-template-columns:104px minmax(0,1fr);gap:var(--g);align-items:start}
+.iconos{display:grid;gap:6px;position:sticky;top:var(--g)}
+.iconos a{display:grid;justify-items:center;gap:6px;padding:10px 4px;text-align:center;font:400 18px/1.05 var(--pantalla);color:var(--hueso);transition:background-color .2s var(--ease)}
+.iconos a:hover,.iconos a:focus-visible{background:var(--musgo)}
+.iconos a:hover .carpeta{transform:translateY(-2px)}
+.carpeta{position:relative;width:44px;height:34px;background:#C9A227;box-shadow:inset 0 -6px 0 #8a6d12,inset 2px 2px 0 #f2d46b;transition:transform .25s var(--ease)}
+.carpeta::before{content:'';position:absolute;left:0;top:-6px;width:18px;height:7px;background:#C9A227;box-shadow:inset 2px 2px 0 #f2d46b}
+.carpeta.doc{width:34px;height:40px;background:var(--hueso);box-shadow:inset 0 0 0 2px #9db39a,inset 0 -8px 0 #cfe3cb}
+.carpeta.doc::before{left:6px;top:8px;width:20px;height:2px;background:#5d7a5a;box-shadow:0 6px 0 #5d7a5a,0 12px 0 #5d7a5a}
+.ventanas{display:grid;gap:var(--g);min-width:0}
+.par-7-5{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+
+/* el nombre en cromo verde (el logo elegido para la serie) */
+.cromo{background:linear-gradient(180deg,#ffffff 0%,#dfeedd 30%,#7f9b7c 48%,#0b2a0b 50%,#0CEE00 56%,#9dff8a 78%,#ffffff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #021202) drop-shadow(0 0 10px rgba(12,238,0,.25))}
+.sub-cromo{font:400 22px/1 var(--pantalla);color:var(--verde);letter-spacing:.18em;margin-top:-8px}
+
+/* cinta de peligro que cruza la pantalla */
+.cinta{overflow:hidden;background:var(--verde);color:var(--noche);font:400 22px/1 var(--pantalla);letter-spacing:.06em;padding:7px 0;transform:rotate(-1deg);margin:4px -6px;box-shadow:0 0 0 3px var(--noche),0 0 0 5px var(--verde)}
+.cinta div{white-space:nowrap;width:max-content;animation:cinta 40s linear infinite}
+@keyframes cinta{to{transform:translateX(-50%)}}
+
+/* ficha: medidores y con quién trabajé */
+.medidores{display:grid;gap:10px}
+.medidor{display:grid;grid-template-columns:92px 1fr 3ch;gap:12px;align-items:center;font:400 18px/1 var(--pantalla);color:var(--liquen);text-transform:uppercase}
+.medidor b{height:12px;background:repeating-linear-gradient(90deg,var(--verde) 0 8px,transparent 8px 10px) left/calc(var(--v) * 100%) 100% no-repeat,var(--noche)}
+.medidor em{font-style:normal;color:var(--verde);text-align:right}
+.colab{display:grid;gap:6px;padding-top:6px}
+.colab p{font-weight:500}
+.colab i{color:var(--verde);font-style:normal}
+
+/* arranque: letras de BIOS sobre negro, una sola vez por visita */
+.arranque{display:none}
+.encender .arranque{display:grid;align-content:start;position:fixed;inset:0;z-index:80;background:#020402;padding:clamp(20px,5vw,64px);color:var(--verde);cursor:pointer;animation:arranque-sale .35s 1.9s var(--ease) forwards}
+.arranque pre{font:400 clamp(18px,2.2vw,26px)/1.35 var(--pantalla);white-space:pre-wrap;text-shadow:var(--fosforo);clip-path:inset(0 0 100% 0);animation:arranque-escribe 1.4s steps(14) forwards}
+.arranque p{margin-top:18px;font:400 18px/1 var(--pantalla);color:var(--tenue)}
+@keyframes arranque-escribe{to{clip-path:inset(0 0 0 0)}}
+@keyframes arranque-sale{to{opacity:0;visibility:hidden}}
+.encender .tubo{animation:none}
+
+@media (max-width:1100px){
+  .escritorio{grid-template-columns:minmax(0,1fr)}
+  .iconos{position:static;display:flex;overflow-x:auto;scrollbar-width:none;gap:2px}
+  .iconos a{flex:none;width:92px}
+}
+@media (max-width:860px){
+  .par-7-5{grid-template-columns:minmax(0,1fr)}
+  .barra .cod{display:none}
+}
+@media (max-width:640px){
+  .tubo{border-width:6px;border-radius:14px}
+  .vbtn{display:none}
+  .menu nav a{font-size:19px}
+  .placa{display:none}
+}
+@media (prefers-reduced-motion:reduce){.cinta div{animation:none}.encender .arranque{display:none}}
+/* la cinta va torcida: que no empuje la página hacia los costados */
+body{overflow-x:clip}
+.marca{white-space:nowrap}
+@media (max-width:640px){
+  .barra .redes{display:none}
+  .sub-cromo{font-size:17px;letter-spacing:.08em}
+  .cinta{margin:4px 0}
+}
+@media (max-width:640px){
+  .reloj{display:none}
+  .ajustes{gap:4px}
+  .marca{font-size:21px;padding:6px 8px}
+  .idioma span,.idioma,.selector button{font-size:16px}
+  .selector button{padding:8px 7px}
+}
+
+/* =====================================================================
+   Modo PC (pantallas de computadora, con script): el monitor ocupa la
+   ventana del navegador y la página no se desplaza. En el inicio, las
+   ventanas se cambian desde la barra de abajo; en las demás páginas la
+   ventana está maximizada y se desplaza por dentro, como en un sistema real.
+   En celular sigue siendo una página que se desplaza.
+   ===================================================================== */
+.tareas{display:none}
+@media (min-width:1024px) and (min-height:560px){
+  html.pc,.pc body{height:100%;overflow:hidden}
+  .pc body{min-height:0;display:flex;flex-direction:column;padding:10px 14px 46px}
+  .pc .tubo{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;padding:12px}
+  .pc .menu{flex:none;margin-bottom:12px}
+  .pc main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;gap:12px;scrollbar-color:var(--verde) var(--noche)}
+  .pc main>.ventana>.barra:first-child{position:sticky;top:0;z-index:3}
+  .pc .pie{display:none}
+  .pc .placa{flex:none;margin:6px auto 0}
+
+  /* inicio: carpetas + ventanas + barra de ventanas */
+  .pc main:has(.escritorio){overflow:hidden}
+  .pc .escritorio{height:100%;grid-template-columns:auto minmax(0,1fr);gap:12px}
+  .pc .iconos{position:static;height:100%;grid-auto-flow:column;grid-template-rows:repeat(auto-fill,84px);grid-auto-columns:96px;align-content:start;gap:4px}
+  .pc .iconos a{padding:8px 4px}
+  .pc .ventanas{height:100%;min-height:0;grid-template-rows:minmax(0,1fr) auto auto;gap:12px}
+  .pc .ventanas>[data-app]{grid-row:1;grid-column:1;min-height:0;height:100%}
+  .pc .ventanas>[data-app]:not(.activa){display:none}
+  .pc .ventanas>.cinta{grid-row:2;margin:2px 0}
+  .pc .ventanas .ventana{min-height:0}
+  .pc .ventanas .ventana>.barra{flex:none}
+  .pc .ventanas .ventana>.cuerpo{flex:1;min-height:0;overflow-y:auto;scrollbar-color:var(--verde) var(--noche)}
+  .pc .ventanas .par{align-items:stretch}
+  .pc .ventanas .pila{min-height:0;grid-template-rows:auto minmax(0,1fr);align-content:stretch}
+  .pc .hero>.cuerpo{align-items:center}
+  .pc .hero .captura{max-height:100%}
+
+  .pc .tareas{grid-row:3;display:flex;gap:6px;flex-wrap:wrap}
+  .tareas button{font:400 20px/1 var(--pantalla);letter-spacing:.02em;text-transform:uppercase;color:var(--liquen);background:var(--musgo);padding:8px 14px;box-shadow:inset 1px 1px 0 var(--bisel-luz),inset -1px -1px 0 var(--bisel-sombra);transition:color .2s var(--ease)}
+  .tareas button:hover{color:var(--hueso)}
+  .tareas button[aria-pressed=true]{color:var(--verde);background:var(--bosque);box-shadow:inset 1px 1px 0 var(--bisel-sombra),inset -1px -1px 0 var(--bisel-luz)}
+  .tareas button:active{transform:translateY(1px)}
+}
+@media (min-width:1024px) and (min-height:560px){
+  /* columna de carpetas de ancho fijo: las ventanas usan todo lo demás */
+  .pc .escritorio{grid-template-columns:92px minmax(0,1fr)}
+  .pc .iconos{display:grid;grid-auto-flow:row;grid-template-rows:none;grid-auto-columns:auto;grid-auto-rows:max-content;overflow-y:auto;scrollbar-width:none;gap:2px}
+  .pc .iconos a{padding:6px 2px;gap:4px;font-size:17px}
+}
+@media (min-width:1024px) and (max-height:820px){
+  .pc .carpeta{width:38px;height:29px}
+  .pc .carpeta.doc{width:29px;height:34px}
+  .pc .nombre{font-size:min(64px,7cqi)}
+}
+
+/* ---------- CAT-OS: menú, encendido, fondo de escritorio, protector y diálogo de error ---------- */
+@media (min-width:1024px) and (min-height:560px){ .pc main:has(.escritorio){display:block} }
+.inicio-cat{position:relative;flex:none}
+.menu-cat{position:absolute;top:calc(100% + 8px);left:0;z-index:60;display:grid;grid-template-columns:36px minmax(0,1fr);min-width:250px;background:var(--musgo);padding:3px;box-shadow:inset 1px 1px 0 var(--bisel-luz),inset -1px -1px 0 var(--bisel-sombra),0 0 0 1px #000,0 18px 40px rgba(0,0,0,.6)}
+.menu-cat[hidden]{display:none}
+.menu-cat-lado{writing-mode:vertical-rl;transform:rotate(180deg);background:var(--verde);color:var(--noche);font:400 26px/1 var(--pantalla);letter-spacing:.06em;padding:12px 6px;display:flex;align-items:center}
+.menu-cat-lado b{font-weight:400;color:var(--musgo)}
+.menu-cat ul{list-style:none;display:grid;padding:4px}
+.menu-cat a,.menu-cat button{display:block;width:100%;text-align:left;padding:8px 14px;font:400 21px/1 var(--pantalla);letter-spacing:.02em;color:var(--hueso);background:none}
+.menu-cat a:hover,.menu-cat a:focus-visible,.menu-cat button:hover,.menu-cat button:focus-visible{background:var(--verde);color:var(--noche);outline:none}
+.menu-cat .sep{margin-top:5px;padding-top:5px;box-shadow:inset 0 2px 0 var(--bisel-sombra),inset 0 3px 0 var(--bisel-luz)}
+
+/* botón de encendido del monitor */
+.placa{align-items:center}
+.power{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#0b100b;box-shadow:inset 1px 1px 0 var(--bisel-luz),inset -1px -1px 0 var(--bisel-sombra),0 0 0 1px #000;cursor:pointer}
+.power:active{transform:translateY(1px)}
+.apagado .led{background:#3a1010;box-shadow:none}
+
+/* apagado: la imagen se cierra en una línea y queda el tubo negro */
+.tubo{position:relative}
+.tubo::after{content:'';position:absolute;inset:0;border-radius:inherit;background:#010201;opacity:0;visibility:hidden;z-index:70;transition:opacity .25s .15s,visibility 0s .4s}
+.tubo::before{content:'';position:absolute;left:4%;right:4%;top:50%;height:3px;background:#e4ffd9;box-shadow:0 0 14px var(--verde);z-index:71;opacity:0;visibility:hidden;pointer-events:none}
+.apagado .tubo::after{opacity:1;visibility:visible;transition:opacity .2s}
+.apagado .tubo::before{visibility:visible;animation:crt-linea .55s var(--ease) forwards}
+.apagado .consola{visibility:hidden}
+@keyframes crt-linea{0%{opacity:1;transform:scaleY(40)}35%{opacity:1;transform:scaleY(1)}85%{opacity:1;transform:scaleX(.01)}100%{opacity:0;transform:scaleX(0)}}
+
+/* fondo de escritorio: el gato grande, apenas marcado; se ve al minimizar todas las ventanas */
+@media (min-width:1024px) and (min-height:560px){
+  .pc .ventanas::before{content:'';grid-row:1;grid-column:1;place-self:center;width:min(240px,30%);aspect-ratio:839/900;background:var(--bosque);-webkit-mask:url(../assets/img/cat-mask.png) center/contain no-repeat;mask:url(../assets/img/cat-mask.png) center/contain no-repeat}
+  .pc .escritorio.max{grid-template-columns:minmax(0,1fr)}
+  .pc .escritorio.max .iconos{display:none}
+  .pc .ventanas .vbtn i{cursor:pointer}
+  .pc .ventanas .vbtn i:hover{background:var(--bosque)}
+  .pc .ventanas .vbtn i:active{box-shadow:inset 1px 1px 0 var(--bisel-sombra),inset -1px -1px 0 var(--bisel-luz)}
+}
+
+/* protector de pantalla: el gato rebota (solo transform) */
+.protector{display:none}
+.protegido .protector{display:block;position:fixed;inset:0;z-index:90;background:#010201;cursor:none}
+.protector .px{display:block;animation:prot-x 9.3s linear infinite alternate}
+.protector .py{display:block;width:110px;animation:prot-y 6.1s linear infinite alternate}
+.protector .gato{display:block;width:110px;filter:drop-shadow(0 0 8px rgba(12,238,0,.5))}
+@keyframes prot-x{to{transform:translateX(calc(100vw - 110px))}}
+@keyframes prot-y{to{transform:translateY(calc(100vh - 118px))}}
+
+/* error 404 como diálogo del sistema */
+.dialogo{max-width:680px;width:100%;margin:6vh auto 0}
+.dialogo-msj{display:flex;gap:22px;align-items:flex-start;margin-bottom:24px}
+.alerta{flex:none;width:58px;height:58px;display:grid;place-items:center;background:var(--verde);color:var(--noche);font:400 48px/1 var(--pantalla);box-shadow:inset -3px -3px 0 rgba(0,0,0,.25)}
+.dialogo .grande{font-size:clamp(34px,4.4vw,56px)}
+/* el menú CAT-OS flota sobre el escritorio */
+.menu{position:relative;z-index:50}
+.dialogo{align-self:start;height:auto}
+@media (min-width:1024px) and (min-height:560px){ .pc .ventanas>[data-app],.pc .ventanas>.tareas,.pc .ventanas>.cinta{position:relative;z-index:1} }
+@media (min-width:1024px) and (max-height:780px){
+  .pc .hero>.cuerpo{padding-block:14px}
+  .pc .hero .quien{gap:10px}
+  .pc .hero .quien>*{margin-block:0}
+  .pc .hero .credencial>div{padding-block:4px}
+  .pc .hero .bienvenida{font-size:15px;line-height:1.45}
+  .pc .hero .lead{font-size:17px}
+}
+
+/* =====================================================================
+   La página entera es la pantalla del tubo: sin carcasa ni placa.
+   La curvatura (efecto pez) se simula con el vidrio: esquinas redondeadas
+   en negro, bordes que se oscurecen hacia afuera y un reflejo arriba.
+   Es una capa fija que no se mueve, así que no le pide nada a la placa.
+   ===================================================================== */
+:root{--curva:clamp(16px,2.4vw,40px)}
+html{background:#000}
+body{padding:0 0 58px}
+.tubo{max-width:none;margin:0;border:0;border-radius:0;box-shadow:none;min-height:100svh;padding:clamp(12px,1.8vw,24px) clamp(12px,2vw,28px)}
+.placa{display:none}
+.vidrio{position:fixed;inset:0;pointer-events:none;z-index:62;border-radius:var(--curva) / calc(var(--curva) * 1.15);
+  box-shadow:0 0 0 80px #000,inset 0 0 clamp(50px,8vw,150px) rgba(0,0,0,.7),inset 0 0 2px 1px rgba(190,255,170,.07);
+  background:radial-gradient(130% 100% at 50% 50%,transparent 58%,rgba(0,0,0,.38) 100%),radial-gradient(55% 35% at 24% 10%,rgba(225,255,215,.055),transparent 70%)}
+.ajustes .power{width:30px;height:30px;border-radius:4px;background:var(--musgo)}
+.ajustes .led{width:9px;height:9px}
+
+@media (min-width:1024px) and (min-height:560px){
+  .pc body{padding:0}
+  .pc .tubo{height:100%;padding:clamp(14px,1.6vw,26px) clamp(16px,2vw,32px) clamp(12px,1.4vw,22px)}
+  /* la consola es la última línea del escritorio, hundida como un campo de texto */
+  .pc .consola{position:relative;left:auto;right:auto;bottom:auto;flex:none;margin-top:12px;background:#030503;padding:9px 14px;box-shadow:inset 1px 1px 0 var(--bisel-sombra),inset -1px -1px 0 var(--bisel-luz)}
+  .pc .consola .resp.abierta{left:0;right:0}
+}
+@media (max-width:640px){ :root{--curva:14px} }
+/* curvatura un poco más marcada */
+:root{--curva:clamp(22px,3.2vw,54px)}
+.vidrio{background:radial-gradient(125% 100% at 50% 50%,transparent 55%,rgba(0,0,0,.5) 100%),radial-gradient(55% 35% at 24% 10%,rgba(225,255,215,.06),transparent 70%)}
+@media (max-width:640px){ :root{--curva:16px} }
+
+/* =====================================================================
+   CAT-OS v4: pantalla recta con la curva de barril de RetroCAT (filtro
+   SVG sobre el tubo), ventanas sueltas que se abren, arrastran y apilan,
+   y un arranque largo: línea, BIOS, logo y el programa de inicio.
+   ===================================================================== */
+.vidrio{border-radius:0;box-shadow:inset 0 0 clamp(60px,9vw,170px) rgba(0,0,0,.72)}
+.lente{display:none}
+.lente-on .tubo{filter:url(#barril)}
+.lente-on .lente{display:block;position:fixed;inset:0;z-index:65}
+.apagado .lente{display:none}
+/* sin :hover real bajo la lente: el elemento apuntado se marca a mano */
+.lente-on [data-encima]{filter:brightness(1.3)}
+.lente-on .btn[data-encima],.lente-on .tareas button[data-encima]{color:var(--hueso)}
+
+@media (min-width:1024px) and (min-height:560px){
+  .pc .escritorio{grid-template-rows:minmax(0,1fr) auto}
+  .pc .ventanas{display:block;position:relative;height:100%;font-size:15px}
+  .pc .ventanas::before{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(260px,28%)}
+  .pc .ventanas>[data-app]{position:absolute;display:none;height:auto;min-height:0}
+  .pc .ventanas>[data-app].abierta{display:flex}
+  .pc .ventanas>[data-app].maxi{left:0!important;top:0!important;width:100%!important;height:100%!important}
+  .pc .ventanas>[data-app].abre{animation:abre-v .26s steps(6) both;transform-origin:50% 100%}
+  .pc .tareas{grid-row:2;grid-column:1/-1;margin-top:10px}
+  .tareas button.abierta{color:var(--hueso)}
+  .tareas button.abierta::before{content:'';display:inline-block;width:6px;height:6px;margin-right:8px;vertical-align:middle;background:var(--verde)}
+
+  /* barra de título: verde la ventana activa, apagada las demás (como en los sistemas viejos) */
+  .pc [data-app] .barra{cursor:default;user-select:none;touch-action:none}
+  .pc [data-app]:not(.foco) .barra{background:var(--musgo)}
+  .pc [data-app]:not(.foco) .barra-t{color:var(--tenue)}
+  .pc [data-app]:not(.foco) .nro{background:var(--tenue)}
+  .pc [data-app].foco .barra{background:var(--verde)}
+  .pc [data-app].foco .barra-t,.pc [data-app].foco .barra a,.pc [data-app].foco .barra .cod,.pc [data-app].foco .barra .eq{color:var(--noche);text-shadow:none}
+  .pc [data-app].foco .nro{background:var(--noche);color:var(--verde)}
+  .agarre{position:absolute;right:3px;bottom:3px;width:14px;height:14px;cursor:nwse-resize;background:repeating-linear-gradient(135deg,transparent 0 3px,var(--tenue) 3px 4px)}
+
+  /* ESPARRAGO.EXE: Orion a la izquierda, todo más compacto */
+  .pc .hero>.cuerpo{grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:22px;align-items:start;padding:18px}
+  .pc .hero .nombre{font-size:min(56px,6.4cqi)}
+  .pc .hero .sub-cromo{font-size:18px}
+  .pc .hero .lead{font-size:17px}
+  .pc .hero .bienvenida{font-size:15px}
+  .pc .ventanas .ventana>.cuerpo{padding:16px}
+  .pc .ventanas .grande{font-size:clamp(32px,3.6vw,52px)}
+}
+.agarre{display:none}
+.pc .ventanas>[data-app] .agarre{display:block}
+@media not all and (min-width:1024px) and (min-height:560px){ .agarre{display:none!important} }
+.orion{margin:0;background:var(--noche);box-shadow:inset 1px 1px 0 var(--bisel-sombra),inset -1px -1px 0 var(--bisel-luz);padding:4px}
+.orion img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover}
+@keyframes abre-v{from{transform:scale(.35);opacity:0}}
+
+/* ---------- arranque largo ---------- */
+.encender .arranque{display:block;position:fixed;inset:0;z-index:80;background:#000;padding:0;animation:none;cursor:pointer}
+.arranque .bios,.arranque .logo-boot{display:none}
+[data-fase=linea] .arranque::before{content:'';position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:#eaffe2;box-shadow:0 0 18px var(--verde),0 0 4px #fff;animation:linea-sale .5s var(--ease) both}
+@keyframes linea-sale{0%{transform:scaleX(0)}55%{transform:scaleX(1)}100%{transform:scaleX(1) scaleY(60);opacity:0}}
+[data-fase=bios] .arranque .bios{display:block;padding:clamp(24px,5vw,70px)}
+.arranque .bios pre{font:400 clamp(18px,1.9vw,26px)/1.35 var(--pantalla);white-space:pre-wrap;color:var(--verde);text-shadow:var(--fosforo);clip-path:inset(0 0 100% 0);animation:bios-escribe 2s steps(16) .15s forwards}
+.arranque .bios p{margin-top:20px;font:400 18px/1 var(--pantalla);color:var(--tenue)}
+@keyframes bios-escribe{to{clip-path:inset(0 0 0 0)}}
+[data-fase=logo] .arranque .logo-boot{display:grid;justify-items:center;align-content:center;gap:18px;position:absolute;inset:0}
+.logo-boot .gato{width:clamp(110px,12vw,170px);filter:drop-shadow(0 0 18px rgba(12,238,0,.45));animation:logo-entra 1.1s var(--ease) both}
+.logo-boot b{font:400 clamp(44px,5vw,72px)/1 var(--pantalla);letter-spacing:.08em;color:var(--hueso);animation:letras-entran 1.2s .35s var(--ease) both}
+.logo-boot small{font:400 18px/1 var(--pantalla);letter-spacing:.3em;text-transform:uppercase;color:var(--tenue);animation:aparece .6s 1.1s both}
+.carga{display:flex;gap:4px;width:220px;height:18px;padding:3px;overflow:hidden;box-shadow:inset 1px 1px 0 var(--bisel-sombra),inset -1px -1px 0 var(--bisel-luz),0 0 0 1px #1d2b1d;animation:aparece .4s .9s both}
+.carga span{flex:none;width:14px;background:var(--verde);animation:carga 1.3s 1s linear infinite}
+@keyframes logo-entra{0%{opacity:0;transform:scale(.4);clip-path:inset(50% 0 50% 0)}45%{opacity:1;clip-path:inset(0 0 0 0)}70%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes letras-entran{from{opacity:0;letter-spacing:.6em}}
+@keyframes aparece{from{opacity:0}}
+@keyframes carga{from{transform:translateX(-60px)}to{transform:translateX(230px)}}
+[data-fase=escritorio] .arranque{animation:arranque-sale .5s var(--ease) forwards}
+
+/* ---------- apagada: tocá el centro para prender ---------- */
+.prender{display:none}
+.apagado .prender{display:grid;place-items:center;position:fixed;inset:0;z-index:75;background:none;cursor:pointer}
+.prender span{font:400 20px/1 var(--pantalla);letter-spacing:.12em;text-transform:uppercase;color:#294229;opacity:0;animation:aparece .6s .8s forwards,titila-prender 2.4s 1.4s steps(2) infinite}
+@keyframes titila-prender{50%{color:#4c7a4c}}
+.prender:focus-visible{outline:none}
+.prender:focus-visible span{color:var(--verde)}
+.prender span{opacity:1;animation:aparece .6s .8s both,titila-prender 2.4s 1.4s steps(2) infinite}
+
+/* ---------- carpetas: ventanas de explorador con los trabajos como archivos ---------- */
+.carpeta-v{display:none}
+.tareas button.temp:not(.abierta){display:none}
+@media (min-width:1024px) and (min-height:560px){
+  .pc .carpeta-v>.cuerpo{display:flex;flex-direction:column;padding:0!important;background:var(--noche)}
+  .archivos{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:4px;padding:12px;align-content:start;flex:1;overflow-y:auto}
+  .archivos a{display:grid;justify-items:center;gap:6px;padding:10px 4px 8px;text-align:center}
+  .archivos a:hover,.archivos a:focus-visible,.archivos a[data-encima]{background:var(--bosque);outline:none;filter:none}
+  .archivos a:hover b,.archivos a:focus-visible b,.archivos a[data-encima] b{background:var(--verde);color:var(--noche)}
+  .archivos .ic{width:48px;height:48px;display:grid;place-items:center}
+  .archivos .ic img{width:48px;height:48px;object-fit:contain}
+  .archivos .ic .gato{width:36px}
+  .archivos b{font:400 18px/1.05 var(--pantalla);color:var(--hueso);padding:1px 4px;overflow-wrap:anywhere}
+  .archivos .chico{font:400 15px/1 var(--pantalla);color:var(--tenue);text-transform:uppercase}
+  .estado-explorador{flex:none;font:400 16px/1 var(--pantalla);color:var(--liquen);padding:6px 12px;background:var(--musgo);box-shadow:inset 0 1px 0 var(--bisel-luz)}
+}
+@media (min-width:1024px) and (min-height:560px){
+  .pc .tareas{flex-wrap:nowrap;gap:4px;min-width:0;overflow:hidden}
+  .pc .tareas button{flex:0 1 auto;min-width:0;max-width:210px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:18px;padding:7px 10px}
+}
+
+/* en la compu no hay transición entre páginas: con la curva puesta, el navegador animaba la barra,
+   la consola y las líneas por separado y el efecto se iba un momento */
+@media (min-width:1024px) and (min-height:560px){
+  @view-transition{navigation:none}
+  .pc .menu,.pc .consola,.pc #crt-capa{view-transition-name:none}
+}
+
+/* las ventanas aparecen enteras: sin el fundido de entrada de las secciones (las dejaba medio transparentes) */
+@media (min-width:1024px) and (min-height:560px){
+  .js.pc .ventanas>[data-app].rv{opacity:1;transform:none;transition:none}
+}
+/* mientras se cargan los mapas de la curva, la pantalla queda negra (sin el salto de costado) */
+.lente-cargando .tubo{visibility:hidden}
+/* encendido: la imagen del escritorio se abre desde una línea, como un tubo que prende */
+[data-fase=escritorio] .arranque{animation:none;background:transparent}
+[data-fase=escritorio] .arranque>*{display:none}
+[data-fase=escritorio] .tubo{animation:crt-abre .75s cubic-bezier(.2,.8,.2,1) both;transform-origin:50% 50%}
+@keyframes crt-abre{
+  0%{transform:scale(.02,.004);opacity:0}
+  12%{transform:scale(.02,.004);opacity:1}
+  42%{transform:scale(1,.004)}
+  100%{transform:none}
+}
+
+/* respuesta al tocar: lo que se aprieta se hunde al instante, y el puntero encima se nota sin demora */
+.lente-on [data-encima]{transition:none}
+.lente-on .btn[data-apretado],.lente-on .tareas button[data-apretado],.lente-on .power[data-apretado],.lente-on .menu a[data-apretado]{transform:translateY(1px);filter:brightness(.85)}
+.lente-on .vbtn[data-apretado] i,.lente-on .ajustes button[data-apretado]{box-shadow:inset 1px 1px 0 var(--bisel-sombra),inset -1px -1px 0 var(--bisel-luz)}
+.lente-on .archivos a[data-apretado]{background:var(--verde);color:var(--noche)}
+.lente-on .iconos a[data-apretado]{filter:brightness(1.5)}
+/* las ventanas abren más rápido */
+.pc .ventanas>[data-app].abre{animation-duration:.18s}
+/* bajo la curva, las líneas largas de 1 px salen en escalones: los bordes de las barras que cruzan la
+   pantalla pasan a un degradé de 2 px y menos contraste, que disimula el salto */
+.lente-on .menu{box-shadow:inset 1px 1px 0 #233527,inset 2px 2px 0 #142016,inset -1px -1px 0 var(--bisel-sombra)}
+.lente-on.pc .consola{box-shadow:inset 1px 1px 0 var(--bisel-sombra),inset -1px -1px 0 #1d2d20,inset -2px -2px 0 #0f1811}
+.lente-on.pc .ventanas>[data-app].maxi,.lente-on.pc main>.ventana{box-shadow:inset 1px 1px 0 #233527,inset 2px 2px 0 #142016,inset -1px -1px 0 var(--bisel-sombra),0 0 0 1px #000}
+
+/* cursor propio de CAT-OS: pixelado, verde fósforo con borde negro (solo en compu) */
+:root{--c-flecha:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2211%22%20height=%2217%22%20viewBox=%220%200%2011%2017%22%20shape-rendering=%22crispEdges%22%3E%3Crect%20x=%220%22%20y=%220%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%220%22%20y=%221%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%221%22%20y=%221%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%220%22%20y=%222%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%221%22%20y=%222%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%222%22%20y=%222%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%220%22%20y=%223%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%221%22%20y=%223%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%222%22%20y=%223%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%223%22%20y=%223%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%220%22%20y=%224%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%221%22%20y=%224%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%222%22%20y=%224%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%223%22%20y=%224%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%224%22%20y=%224%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%220%22%20y=%225%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%221%22%20y=%225%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%222%22%20y=%225%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%223%22%20y=%225%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%224%22%20y=%225%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%225%22%20y=%225%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%220%22%20y=%226%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%221%22%20y=%226%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%222%22%20y=%226%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%223%22%20y=%226%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%224%22%20y=%226%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%225%22%20y=%226%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%226%22%20y=%226%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%220%22%20y=%227%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%221%22%20y=%227%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%222%22%20y=%227%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%223%22%20y=%227%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%224%22%20y=%227%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%225%22%20y=%227%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%226%22%20y=%227%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%227%22%20y=%227%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%220%22%20y=%228%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%221%22%20y=%228%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%222%22%20y=%228%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%223%22%20y=%228%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%224%22%20y=%228%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%225%22%20y=%228%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%226%22%20y=%228%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%227%22%20y=%228%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%228%22%20y=%228%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%220%22%20y=%229%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%221%22%20y=%229%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%222%22%20y=%229%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%223%22%20y=%229%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%224%22%20y=%229%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%225%22%20y=%229%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%226%22%20y=%229%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%227%22%20y=%229%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%228%22%20y=%229%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%229%22%20y=%229%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%220%22%20y=%2210%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%221%22%20y=%2210%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%222%22%20y=%2210%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%223%22%20y=%2210%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%224%22%20y=%2210%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%225%22%20y=%2210%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%226%22%20y=%2210%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%227%22%20y=%2210%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%228%22%20y=%2210%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%229%22%20y=%2210%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%2210%22%20y=%2210%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%220%22%20y=%2211%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%221%22%20y=%2211%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%222%22%20y=%2211%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%223%22%20y=%2211%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%224%22%20y=%2211%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%225%22%20y=%2211%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%226%22%20y=%2211%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%220%22%20y=%2212%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%221%22%20y=%2212%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%222%22%20y=%2212%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%224%22%20y=%2212%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%225%22%20y=%2212%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%226%22%20y=%2212%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%227%22%20y=%2212%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%220%22%20y=%2213%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%221%22%20y=%2213%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%224%22%20y=%2213%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%225%22%20y=%2213%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%226%22%20y=%2213%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%227%22%20y=%2213%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%220%22%20y=%2214%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%225%22%20y=%2214%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%226%22%20y=%2214%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%227%22%20y=%2214%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%228%22%20y=%2214%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%225%22%20y=%2215%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%226%22%20y=%2215%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%227%22%20y=%2215%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%228%22%20y=%2215%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%226%22%20y=%2216%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%227%22%20y=%2216%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3C/svg%3E") 0 0,default;--c-mano:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2216%22%20height=%2217%22%20viewBox=%220%200%2016%2017%22%20shape-rendering=%22crispEdges%22%3E%3Crect%20x=%225%22%20y=%220%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%226%22%20y=%220%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%224%22%20y=%221%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%225%22%20y=%221%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%226%22%20y=%221%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%227%22%20y=%221%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%224%22%20y=%222%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%225%22%20y=%222%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%226%22%20y=%222%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%227%22%20y=%222%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%224%22%20y=%223%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%225%22%20y=%223%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%226%22%20y=%223%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%227%22%20y=%223%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%224%22%20y=%224%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%225%22%20y=%224%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%226%22%20y=%224%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%227%22%20y=%224%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%228%22%20y=%224%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%229%22%20y=%224%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%224%22%20y=%225%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%225%22%20y=%225%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%226%22%20y=%225%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%227%22%20y=%225%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%228%22%20y=%225%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%229%22%20y=%225%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2210%22%20y=%225%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%2211%22%20y=%225%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%2212%22%20y=%225%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%224%22%20y=%226%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%225%22%20y=%226%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%226%22%20y=%226%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%227%22%20y=%226%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%228%22%20y=%226%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%229%22%20y=%226%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2210%22%20y=%226%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%2211%22%20y=%226%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2212%22%20y=%226%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2213%22%20y=%226%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%2214%22%20y=%226%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%221%22%20y=%227%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%222%22%20y=%227%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%224%22%20y=%227%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%225%22%20y=%227%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%226%22%20y=%227%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%227%22%20y=%227%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%228%22%20y=%227%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%229%22%20y=%227%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2210%22%20y=%227%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%2211%22%20y=%227%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2212%22%20y=%227%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2213%22%20y=%227%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%2214%22%20y=%227%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2215%22%20y=%227%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%220%22%20y=%228%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%221%22%20y=%228%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%222%22%20y=%228%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%223%22%20y=%228%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%224%22%20y=%228%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%225%22%20y=%228%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%226%22%20y=%228%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%227%22%20y=%228%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%228%22%20y=%228%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%229%22%20y=%228%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2210%22%20y=%228%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2211%22%20y=%228%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2212%22%20y=%228%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2213%22%20y=%228%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%2214%22%20y=%228%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2215%22%20y=%228%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%220%22%20y=%229%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%221%22%20y=%229%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%222%22%20y=%229%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%223%22%20y=%229%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%224%22%20y=%229%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%225%22%20y=%229%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%226%22%20y=%229%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%227%22%20y=%229%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%228%22%20y=%229%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%229%22%20y=%229%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2210%22%20y=%229%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2211%22%20y=%229%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2212%22%20y=%229%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2213%22%20y=%229%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2214%22%20y=%229%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2215%22%20y=%229%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%221%22%20y=%2210%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%222%22%20y=%2210%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%223%22%20y=%2210%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%224%22%20y=%2210%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%225%22%20y=%2210%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%226%22%20y=%2210%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%227%22%20y=%2210%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%228%22%20y=%2210%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%229%22%20y=%2210%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2210%22%20y=%2210%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2211%22%20y=%2210%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2212%22%20y=%2210%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2213%22%20y=%2210%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2214%22%20y=%2210%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2215%22%20y=%2210%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%222%22%20y=%2211%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%223%22%20y=%2211%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%224%22%20y=%2211%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%225%22%20y=%2211%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%226%22%20y=%2211%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%227%22%20y=%2211%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%228%22%20y=%2211%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%229%22%20y=%2211%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2210%22%20y=%2211%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2211%22%20y=%2211%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2212%22%20y=%2211%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2213%22%20y=%2211%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2214%22%20y=%2211%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2215%22%20y=%2211%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%222%22%20y=%2212%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%223%22%20y=%2212%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%224%22%20y=%2212%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%225%22%20y=%2212%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%226%22%20y=%2212%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%227%22%20y=%2212%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%228%22%20y=%2212%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%229%22%20y=%2212%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2210%22%20y=%2212%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2211%22%20y=%2212%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2212%22%20y=%2212%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2213%22%20y=%2212%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2214%22%20y=%2212%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%223%22%20y=%2213%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%224%22%20y=%2213%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%225%22%20y=%2213%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%226%22%20y=%2213%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%227%22%20y=%2213%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%228%22%20y=%2213%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%229%22%20y=%2213%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2210%22%20y=%2213%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2211%22%20y=%2213%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2212%22%20y=%2213%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2213%22%20y=%2213%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2214%22%20y=%2213%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%223%22%20y=%2214%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%224%22%20y=%2214%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%225%22%20y=%2214%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%226%22%20y=%2214%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%227%22%20y=%2214%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%228%22%20y=%2214%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%229%22%20y=%2214%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2210%22%20y=%2214%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2211%22%20y=%2214%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2212%22%20y=%2214%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2213%22%20y=%2214%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%224%22%20y=%2215%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%225%22%20y=%2215%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%226%22%20y=%2215%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%227%22%20y=%2215%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%228%22%20y=%2215%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%229%22%20y=%2215%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2210%22%20y=%2215%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2211%22%20y=%2215%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2212%22%20y=%2215%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%2213%22%20y=%2215%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%224%22%20y=%2216%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%225%22%20y=%2216%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%226%22%20y=%2216%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%227%22%20y=%2216%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%228%22%20y=%2216%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%229%22%20y=%2216%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%2210%22%20y=%2216%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%2211%22%20y=%2216%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%2212%22%20y=%2216%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%2213%22%20y=%2216%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3C/svg%3E") 5 0,pointer;--c-texto:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%227%22%20height=%2215%22%20viewBox=%220%200%207%2015%22%20shape-rendering=%22crispEdges%22%3E%3Crect%20x=%220%22%20y=%220%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%221%22%20y=%220%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%222%22%20y=%220%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%224%22%20y=%220%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%225%22%20y=%220%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%226%22%20y=%220%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%220%22%20y=%221%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%221%22%20y=%221%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%222%22%20y=%221%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%223%22%20y=%221%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%224%22%20y=%221%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%225%22%20y=%221%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%226%22%20y=%221%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%220%22%20y=%222%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%221%22%20y=%222%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%222%22%20y=%222%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%223%22%20y=%222%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%224%22%20y=%222%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%225%22%20y=%222%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%226%22%20y=%222%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%222%22%20y=%223%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%223%22%20y=%223%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%224%22%20y=%223%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%222%22%20y=%224%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%223%22%20y=%224%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%224%22%20y=%224%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%222%22%20y=%225%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%223%22%20y=%225%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%224%22%20y=%225%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%222%22%20y=%226%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%223%22%20y=%226%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%224%22%20y=%226%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%222%22%20y=%227%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%223%22%20y=%227%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%224%22%20y=%227%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%222%22%20y=%228%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%223%22%20y=%228%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%224%22%20y=%228%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%222%22%20y=%229%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%223%22%20y=%229%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%224%22%20y=%229%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%222%22%20y=%2210%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%223%22%20y=%2210%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%224%22%20y=%2210%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%222%22%20y=%2211%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%223%22%20y=%2211%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%224%22%20y=%2211%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%220%22%20y=%2212%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%221%22%20y=%2212%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%222%22%20y=%2212%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%223%22%20y=%2212%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%224%22%20y=%2212%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%225%22%20y=%2212%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%226%22%20y=%2212%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%220%22%20y=%2213%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%221%22%20y=%2213%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%222%22%20y=%2213%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%223%22%20y=%2213%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%224%22%20y=%2213%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%225%22%20y=%2213%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%226%22%20y=%2213%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%220%22%20y=%2214%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%221%22%20y=%2214%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%222%22%20y=%2214%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%224%22%20y=%2214%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%225%22%20y=%2214%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%226%22%20y=%2214%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3C/svg%3E") 3 7,text;--c-mover:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%229%22%20height=%2211%22%20viewBox=%220%200%209%2011%22%20shape-rendering=%22crispEdges%22%3E%3Crect%20x=%224%22%20y=%220%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%223%22%20y=%221%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%224%22%20y=%221%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%225%22%20y=%221%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%222%22%20y=%222%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%223%22%20y=%222%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%224%22%20y=%222%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%225%22%20y=%222%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%226%22%20y=%222%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%221%22%20y=%223%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%223%22%20y=%223%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%224%22%20y=%223%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%225%22%20y=%223%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%227%22%20y=%223%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%220%22%20y=%224%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%221%22%20y=%224%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%222%22%20y=%224%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%223%22%20y=%224%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%224%22%20y=%224%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%225%22%20y=%224%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%226%22%20y=%224%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%227%22%20y=%224%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%228%22%20y=%224%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%220%22%20y=%225%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%221%22%20y=%225%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%222%22%20y=%225%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%223%22%20y=%225%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%224%22%20y=%225%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%225%22%20y=%225%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%226%22%20y=%225%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%227%22%20y=%225%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%228%22%20y=%225%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%220%22%20y=%226%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%221%22%20y=%226%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%222%22%20y=%226%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%223%22%20y=%226%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%224%22%20y=%226%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%225%22%20y=%226%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%226%22%20y=%226%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%227%22%20y=%226%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%228%22%20y=%226%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%221%22%20y=%227%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%223%22%20y=%227%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%224%22%20y=%227%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%225%22%20y=%227%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%227%22%20y=%227%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%222%22%20y=%228%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%223%22%20y=%228%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%224%22%20y=%228%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%225%22%20y=%228%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%226%22%20y=%228%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%223%22%20y=%229%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%224%22%20y=%229%22%20width=%221%22%20height=%221%22%20fill=%22%230CEE00%22/%3E%3Crect%20x=%225%22%20y=%229%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3Crect%20x=%224%22%20y=%2210%22%20width=%221%22%20height=%221%22%20fill=%22%23020402%22/%3E%3C/svg%3E") 4 5,move}
+html.pc,html.pc body,html.pc .lente{cursor:var(--c-flecha)}
+html.pc :is(a,button,label,summary,select,[role=button],[role=radio],.b,.btn,.iconos a,.archivos a,.tareas button){cursor:var(--c-mano)}
+html.pc :is(input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea){cursor:var(--c-texto)}
+html.pc .ventanas>[data-app]:not(.maxi) .barra{cursor:var(--c-mover)}
+html.pc .ventanas>[data-app]:not(.maxi) .barra :is(a,button,.vbtn i){cursor:var(--c-mano)}
+
+/* botón de sonido, junto al de idioma */
+.sonido{all:unset;cursor:pointer;display:inline-grid;place-items:center;height:30px;padding:0 9px;background:var(--musgo);color:var(--liquen);font:400 18px/1 var(--pantalla);letter-spacing:.04em;box-shadow:inset 1px 1px 0 var(--bisel-luz),inset -1px -1px 0 var(--bisel-sombra)}
+.sonido[aria-pressed=true]{color:var(--verde);background:var(--bosque)}
+.sonido:focus-visible{outline:2px solid var(--verde)}
+.sonido[data-encima]{color:var(--hueso)}
+
+/* botones de ventana más grandes: más fáciles de acertar */
+.pc .ventanas .vbtn{gap:4px}
+.pc .ventanas .vbtn i{width:26px;height:22px}
+.pc .ventanas .vbtn i:nth-child(1)::after{left:7px;right:7px;bottom:5px;height:3px}
+.pc .ventanas .vbtn i:nth-child(2)::after{inset:5px 7px;box-shadow:inset 0 3px 0 var(--liquen),inset 0 0 0 2px var(--liquen)}
+.pc .ventanas .vbtn i:nth-child(3)::after{font-size:24px}
+.pc .ventanas .vbtn i[data-encima]{background:var(--bosque);filter:none}
+.pc .ventanas .vbtn i[data-encima]::after{color:var(--hueso)}
+.pc .ventanas .vbtn i:nth-child(3)[data-encima]{background:#7a1010}
+.lente-on .vbtn[data-apretado] i{box-shadow:inset 1px 1px 0 var(--bisel-luz),inset -1px -1px 0 var(--bisel-sombra)}
+.lente-on .vbtn i[data-apretado]{box-shadow:inset 1px 1px 0 var(--bisel-sombra),inset -1px -1px 0 var(--bisel-luz)}
+
+/* ---------- CAT Messenger: el chat de contacto como un mensajero de los 90 ---------- */
+.kim{display:grid;grid-template-columns:220px minmax(0,1fr);gap:4px;background:var(--noche);padding:4px;min-height:420px}
+.kim-lista{background:var(--musgo);padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0;box-shadow:inset 1px 1px 0 var(--bisel-luz),inset -1px -1px 0 var(--bisel-sombra)}
+.kim-grupo{margin:4px 0 0;font:400 17px/1 var(--pantalla);color:var(--liquen);text-transform:uppercase;letter-spacing:.04em}
+.kim-contacto{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px;background:var(--bosque);box-shadow:inset 1px 1px 0 var(--bisel-sombra),inset -1px -1px 0 var(--bisel-luz)}
+.kim-contacto img,.kim-av{width:40px;height:40px;object-fit:cover;display:block;background:var(--noche)}
+.kim-contacto b,.kim-cab b{display:block;font:400 22px/1 var(--pantalla);color:var(--hueso)}
+.kim-contacto small,.kim-cab small{display:block;font:400 16px/1.1 var(--pantalla);color:var(--verde)}
+.punto{width:9px;height:9px;background:var(--verde);box-shadow:0 0 6px var(--verde);display:inline-block;flex:none}
+.kim-redes{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.kim-redes a{display:flex;gap:10px;align-items:center;padding:6px 8px;font:400 19px/1 var(--pantalla);color:var(--liquen);text-decoration:none}
+.kim-redes .punto{background:var(--liquen);box-shadow:none;opacity:.6}
+.kim-redes a:hover,.kim-redes a[data-encima],.kim-redes a:focus-visible{background:var(--bosque);color:var(--hueso);filter:none}
+.kim-conv{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--noche)}
+.kim-cab{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--musgo);box-shadow:inset 0 -1px 0 var(--bisel-sombra)}
+.kim-cab img{width:32px;height:32px;object-fit:cover}
+.kim-cab>span{flex:1;min-width:0}
+.kim-cab small.escribiendo{color:var(--liquen)}
+.kim-reset{all:unset;cursor:pointer;font:400 17px/1 var(--pantalla);color:var(--liquen);padding:6px 10px;background:var(--musgo);box-shadow:inset 1px 1px 0 var(--bisel-luz),inset -1px -1px 0 var(--bisel-sombra)}
+.kim-reset:hover,.kim-reset[data-encima],.kim-reset:focus-visible{color:var(--hueso);filter:none}
+.chat.kim-log{flex:1;height:auto;min-height:220px;max-height:none;display:block;padding:12px 14px;background:#030503}
+.kim-log .msg{max-width:none;padding:3px 0;background:none;animation:entra-kim .18s steps(3) both;font:400 var(--t-cuerpo)/1.45 var(--lectura);color:var(--hueso)}
+.kim-log .msg time,.kim-log .msg .quien{font:400 18px/1 var(--pantalla);margin-right:8px;display:inline}
+.kim-log .msg time{color:#3d5a42}
+.kim-log .msg.yo .quien{color:var(--verde)}
+.kim-log .msg.vos .quien{color:#9fd8ff;text-align:left}
+.kim-log .msg.vos{color:#d6e2d3}
+.kim-log .msg.sistema{text-align:center;color:var(--liquen);font:400 18px/1.2 var(--pantalla);padding:8px 0}
+.kim-log .msg.ok{background:none;color:var(--verde)}.kim-log .msg.ok .quien{color:var(--verde)}
+.kim-log .escribe{display:block;padding:3px 0;font:400 18px/1 var(--pantalla);color:var(--liquen)}
+@keyframes entra-kim{from{opacity:0;transform:translateX(-6px)}}
+.chips.kim-opciones{display:grid;gap:3px;padding:6px;background:var(--musgo)}
+.chips.kim-opciones:empty{display:none}
+.kim-opciones button{display:flex;align-items:center;gap:12px;padding:10px 12px;font:500 16px/1.2 var(--lectura);color:var(--hueso);background:var(--bosque);text-align:left;box-shadow:inset 1px 1px 0 var(--bisel-luz),inset -1px -1px 0 var(--bisel-sombra);animation:entra-kim .2s steps(3) both}
+.kim-opciones button kbd{font:400 17px/1 var(--pantalla);min-width:20px;padding:3px 5px;text-align:center;background:var(--noche);color:var(--verde)}
+.kim-opciones button:hover,.kim-opciones button:focus-visible,.kim-opciones button[data-encima]{background:var(--verde);color:var(--noche);filter:none}
+.kim-opciones button[data-encima] kbd,.kim-opciones button:hover kbd{background:var(--noche);color:var(--verde)}
+.kim-in{background:var(--musgo);padding:6px 6px 6px 14px;box-shadow:inset 0 1px 0 var(--bisel-luz)}
+.kim-in textarea{background:#030503;padding:8px 10px;box-shadow:inset 1px 1px 0 var(--bisel-sombra),inset -1px -1px 0 var(--bisel-luz)}
+@media (max-width:760px){
+  .kim{grid-template-columns:minmax(0,1fr)}
+  .kim-lista .kim-grupo,.kim-redes{display:none}
+  .kim-lista{flex-direction:row}
+  .kim-contacto{flex:1}
+}
+/* en compu el mensajero ocupa toda la ventana */
+@media (min-width:1024px) and (min-height:560px){
+  .pc main>.chat-v{display:flex;flex-direction:column;min-height:100%}
+  .pc .chat-v>.cuerpo{display:flex;flex-direction:column;flex:1;min-height:0}
+  .pc .chat-v .cab{flex:none}
+  .pc .chat-v .cab .titulo-pag{font-size:clamp(28px,3vw,44px)}
+  .pc .kim{flex:1;min-height:0}
+}
+.kim-log .msg.vos,.kim-log .msg.yo{justify-self:auto;text-align:left}
+.chips.kim-opciones{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.pc .kim-log{min-height:120px}
+/* botones de ventana grandes también en las páginas internas */
+.pc .vbtn{gap:4px}
+.pc .vbtn i{width:26px;height:22px}
+.pc .vbtn i:nth-child(1)::after{left:7px;right:7px;bottom:5px;height:3px}
+.pc .vbtn i:nth-child(2)::after{inset:5px 7px;box-shadow:inset 0 3px 0 var(--liquen),inset 0 0 0 2px var(--liquen)}
+.pc .vbtn i:nth-child(3)::after{font-size:24px}
+.pc .vbtn i[data-encima]{background:var(--bosque);filter:none}
+.pc .vbtn i:nth-child(3)[data-encima]{background:#7a1010}
+
+/* ---------- escritorio con apps: cada ventana tiene su ícono; la barra muestra solo lo abierto ---------- */
+.iconos .pix{display:block;width:32px;height:auto;image-rendering:pixelated;transition:transform .25s var(--ease)}
+.iconos a:hover .pix{transform:translateY(-2px)}
+.iconos .solo-pc{display:none}
+@media (min-width:1024px) and (min-height:560px){
+  .pc .iconos .solo-pc{display:grid}
+  .pc .escritorio{grid-template-columns:auto minmax(0,1fr)}
+  .pc .iconos{grid-auto-flow:column;grid-template-rows:repeat(auto-fill,70px);grid-auto-rows:70px;grid-auto-columns:84px;height:100%;overflow:hidden;align-content:start}
+  .pc .iconos a{align-content:start;padding:6px 2px;overflow:hidden}
+  .pc .iconos .pix{width:30px}
+  .pc .tareas button:not(.abierta){display:none}
+}
+@media (min-width:1024px) and (min-height:560px){
+  .pc .escritorio{grid-template-columns:172px minmax(0,1fr)}
+  .pc .iconos{width:172px}
+  .pc .iconos a{overflow-wrap:anywhere;line-height:1}
+}
+/* en celular la barra de arriba no entra con todo: el sonido y el apagado son cosas del escritorio de la compu */
+@media (max-width:640px){
+  .ajustes .sonido,.ajustes .power{display:none}
+}
+@media (max-width:760px){ .kim-lista{display:none} .kim{min-height:0} .chat.kim-log{min-height:300px} }

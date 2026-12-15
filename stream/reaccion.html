@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAT · Reacción</title>
+<link rel="stylesheet" href="assets/cat-stream.css">
+<style>
+  /* Marco para reaccionar a videos. Pantalla completa (1920×1080 o 1280×720: escala solo).
+     Tiene dos huecos transparentes: el video y la cámara van DEBAJO de esta capa en Meld.
+     Medidas en 1920×1080 (en 720p, multiplicá por 2/3):
+       video   x 32   y 88   1344×756
+       cámara  x 1408 y 88   480×270
+       chat    x 1408 y 440  480×560   (la capa de chat va ENCIMA, sin fondo ni título)
+     La franja de abajo (64 px) queda libre para la barra inferior. */
+  body { width: 100vw; height: 100vh; }
+  #z { width: 1920px; height: 1080px; position: absolute; left: 0; top: 0; }
+  svg.fondo { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .caja { position: absolute; }
+  .borde { position: absolute; border: 3px solid var(--verde); box-shadow: 0 0 22px rgba(12,238,0,.4), inset 0 0 18px rgba(12,238,0,.18); }
+  .borde .hud { inset: -12px; --l: 36px; --t: 5px; }
+  .tag { position: absolute; top: 0; transform: translateY(-50%); display: flex; align-items: center; gap: 10px; padding: 6px 14px 6px 10px; background: var(--noche); border: 2px solid var(--verde); white-space: nowrap; }
+  .tag .cat { width: 22px; }
+  .tag b { font: 900 17px/1 var(--display); letter-spacing: .02em; }
+  .tag.mono { font: 700 14px/1 var(--mono); letter-spacing: .16em; color: var(--verde); gap: 8px; padding: 7px 12px; }
+  .rec { width: 11px; height: 11px; border-radius: 50%; background: #ff3b30; box-shadow: 0 0 10px #ff3b30; animation: rec 1.2s steps(1) infinite; }
+  @keyframes rec { 50% { opacity: .2; } }
+
+  /* arriba */
+  .arriba { position: absolute; left: 32px; right: 32px; top: 0; height: 60px; display: flex; align-items: center; gap: 18px; }
+  .arriba .marca { display: flex; align-items: center; gap: 10px; font: 900 22px/1 var(--display); }
+  .arriba .marca .cat { width: 26px; filter: drop-shadow(0 0 8px rgba(12,238,0,.6)); }
+  .arriba .sys { font: 500 14px/1 var(--mono); letter-spacing: .25em; color: var(--liquen); }
+  .arriba .sys b { color: var(--verde); font-weight: 500; }
+  .arriba .der { margin-left: auto; display: flex; align-items: center; gap: 10px; font: 700 14px/1 var(--mono); letter-spacing: .18em; color: var(--verde); }
+
+  /* debajo del video: qué estamos viendo */
+  .info { position: absolute; left: 32px; top: 872px; width: 1344px; height: 128px; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 28px; padding: 0 28px; background: rgba(15,23,15,.92); border: 2px solid var(--linea); border-left: 6px solid var(--verde); }
+  .info .chip { font-size: 13px; padding: 6px 10px; align-self: start; margin-top: 22px; }
+  .info .que { min-width: 0; }
+  .info h1 { margin: 0; font: 900 36px/1.08 var(--display); letter-spacing: -.02em; color: var(--hueso); text-shadow: 3px 3px 0 var(--sombra); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .info h1.largo { font-size: 28px; }
+  .info .de { margin-top: 8px; font: 500 17px/1 var(--mono); letter-spacing: .08em; color: var(--liquen); }
+  .info .de b { color: var(--verde); font-weight: 500; }
+  .info .de:empty { display: none; }
+  .info .firma { text-align: right; font: 700 19px/1.3 var(--display); color: var(--hueso); }
+  .info .firma span { color: var(--verde); }
+  .info .firma small { display: block; font: 500 13px/1.4 var(--mono); letter-spacing: .16em; color: var(--liquen); }
+  .info.cambio h1 { animation: entra .5s steps(6) both; }
+  @keyframes entra { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+
+  /* chat */
+  .chatcab { position: absolute; left: 1408px; top: 400px; width: 480px; height: 40px; display: flex; align-items: center; gap: 10px; padding: 0 14px; background: var(--verde); color: var(--noche); font: 700 15px/1 var(--mono); letter-spacing: .18em; }
+  .chatcab .cat { width: 18px; background: var(--noche); }
+  .chatcuerpo { position: absolute; left: 1408px; top: 440px; width: 480px; height: 560px; background: rgba(15,23,15,.92); border: 2px solid var(--linea); border-top: 0; }
+  .chatcuerpo .hud { --l: 22px; --t: 3px; }
+</style>
+</head>
+<body data-base="1920">
+<div id="z">
+  <svg class="fondo" viewBox="0 0 1920 1080" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <pattern id="grilla" width="48" height="48" patternUnits="userSpaceOnUse">
+        <path d="M48 0H0V48" fill="none" stroke="#0CEE00" stroke-opacity=".07" stroke-width="1"/>
+      </pattern>
+      <pattern id="lineas" width="4" height="3" patternUnits="userSpaceOnUse">
+        <rect y="2" width="4" height="1" fill="#000" fill-opacity=".22"/>
+      </pattern>
+      <radialGradient id="luz" cx=".5" cy=".45" r=".75">
+        <stop offset="0" stop-color="#0CEE00" stop-opacity=".09"/>
+        <stop offset="1" stop-color="#0CEE00" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="vineta" cx=".5" cy=".5" r=".75">
+        <stop offset=".6" stop-color="#000" stop-opacity="0"/>
+        <stop offset="1" stop-color="#000" stop-opacity=".55"/>
+      </radialGradient>
+      <!-- todo menos los dos huecos -->
+      <mask id="huecos">
+        <rect width="1920" height="1080" fill="#fff"/>
+        <rect x="32" y="88" width="1344" height="756" fill="#000"/>
+        <rect x="1408" y="88" width="480" height="270" fill="#000"/>
+      </mask>
+    </defs>
+    <g mask="url(#huecos)">
+      <rect width="1920" height="1080" fill="#070b07"/>
+      <rect width="1920" height="1080" fill="url(#luz)"/>
+      <rect width="1920" height="1080" fill="url(#grilla)"/>
+      <rect width="1920" height="1080" fill="url(#lineas)"/>
+      <rect width="1920" height="1080" fill="url(#vineta)"/>
+      <rect y="60" width="1920" height="2" fill="#0CEE00" fill-opacity=".5"/>
+    </g>
+  </svg>
+
+  <div class="arriba">
+    <div class="marca"><span class="cat"></span>CAT</div>
+    <div class="sys">SYS://CAT <b>▸</b> MODO REACCIÓN <b>▸</b> <span id="sys">VIENDO CON EL CHAT</span></div>
+    <div class="der"><i class="rec"></i><span id="vivo">EN VIVO</span></div>
+  </div>
+
+  <!-- video -->
+  <div class="borde" style="left:29px;top:85px;width:1350px;height:762px">
+    <div class="hud"></div>
+    <div class="tag mono" style="left:26px"><i class="rec"></i>AHORA VIENDO</div>
+  </div>
+
+  <!-- cámara -->
+  <div class="borde" style="left:1405px;top:85px;width:486px;height:276px">
+    <div class="hud"></div>
+    <div class="tag" style="left:20px"><span class="cat"></span><b id="nombre"></b></div>
+  </div>
+
+  <!-- chat -->
+  <div class="chatcab"><span class="cat"></span>CHAT EN VIVO</div>
+  <div class="chatcuerpo"><div class="hud"></div></div>
+
+  <!-- qué estamos viendo -->
+  <div class="info" id="info">
+    <span class="chip">Reaccionando a</span>
+    <div class="que"><h1 id="titulo"></h1><div class="de" id="de"></div></div>
+    <div class="firma">A <span>CAT</span> Signature<small id="pie"></small></div>
+  </div>
+</div>
+<script src="assets/cat-stream.js"></script>
+<script>
+(function () {
+  // ?titulo=Nombre del video  ?de=Canal  ?nombre=ESPARRAGO  ?pie=YOUTUBE @ESPARRAGOH
+  // En vivo, desde tu chat (vos o mods): "!viendo Título | Canal" lo cambia, "!viendo" solo vuelve al de la URL.
+  const $ = (s) => document.getElementById(s);
+  $('nombre').textContent = CAT.opt('nombre', 'ESPARRAGO');
+  $('vivo').textContent = CAT.opt('vivo', 'EN VIVO');
+  $('pie').textContent = CAT.opt('pie', 'YOUTUBE @ESPARRAGOH');
+  const base = { titulo: CAT.opt('titulo', ''), de: CAT.opt('de', '') };
+  const CLAVE = 'cat-reaccion';
+
+  function poner(v, animar) {
+    const titulo = v.titulo || 'Videos con el chat';
+    $('titulo').textContent = titulo;
+    $('titulo').classList.toggle('largo', titulo.length > 44);
+    $('de').innerHTML = v.de ? `<b>▸</b> ${CAT.esc(v.de)}` : '';
+    $('sys').textContent = v.titulo ? 'EN PANTALLA' : 'VIENDO CON EL CHAT';
+    if (animar) { const i = $('info'); i.classList.remove('cambio'); void i.offsetWidth; i.classList.add('cambio'); }
+  }
+
+  // lo último que se puso por chat sobrevive a recargar la capa (dura 6 horas)
+  let guardado = null;
+  try { const g = JSON.parse(localStorage.getItem(CLAVE) || 'null'); if (g && Date.now() - g.t < 6 * 3600e3) guardado = g; } catch (e) {}
+  poner(guardado || base, false);
+
+  CAT.on('viendo', (v) => {
+    const nuevo = v.titulo ? v : base;
+    try { if (v.titulo) localStorage.setItem(CLAVE, JSON.stringify({ ...v, t: Date.now() })); else localStorage.removeItem(CLAVE); } catch (e) {}
+    poner(nuevo, true);
+  });
+  // solo escucha el chat para "!viendo": no hace falta token
+  CAT.start();
+})();
+</script>
+</body>
+</html>

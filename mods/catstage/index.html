@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en" class="crt-scan">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CATStage · Esparrago</title>
+<meta name="description" content="Concert director: artists with skins and dances, and a timeline synced to the audio.">
+<meta name="theme-color" content="#070B07">
+<meta property="og:title" content="CATStage · Esparrago">
+<meta property="og:description" content="Concert director: artists with skins and dances, and a timeline synced to the audio.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://esparragocat.github.io/Portafolio/mods/catstage/">
+<link rel="alternate" hreflang="en" href="https://esparragocat.github.io/Portafolio/mods/catstage/"><link rel="alternate" hreflang="es" href="https://esparragocat.github.io/Portafolio/es/mods/catstage/"><link rel="alternate" hreflang="x-default" href="https://esparragocat.github.io/Portafolio/mods/catstage/">
+<meta property="og:image" content="https://esparragocat.github.io/Portafolio/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/img/favicon.ico" sizes="48x48">
+<link rel="icon" href="../../assets/img/favicon-64.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+<link rel="manifest" href="../../site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;900&family=Space+Grotesk:wght@400;500;600&family=VT323&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../recursos/estilos.css">
+<script>document.documentElement.classList.add('js');try{var m=localStorage.getItem('crt');if(m)document.documentElement.className=document.documentElement.className.replace(/crt-\w+/,'crt-'+m);var quieto=matchMedia('(prefers-reduced-motion: reduce)').matches;if(!sessionStorage.getItem('encendido')&&!quieto)document.documentElement.classList.add('encender');if(matchMedia('(min-width: 1024px) and (min-height: 560px)').matches){document.documentElement.classList.add('pc');if(!quieto&&!/crt-off/.test(document.documentElement.className))document.documentElement.classList.add('lente-on')}}catch(e){}</script>
+</head>
+<body data-raiz="../../">
+<svg id="barril-svg" aria-hidden="true" width="0" height="0" style="position:absolute"><filter id="barril" x="0" y="0" width="1" height="1" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feImage preserveAspectRatio="none" result="mapa"/><feDisplacementMap in="SourceGraphic" in2="mapa" xChannelSelector="R" yChannelSelector="G" result="doblada"/><feImage preserveAspectRatio="none" result="borde"/><feComposite in="doblada" in2="borde" operator="in"/></filter></svg>
+<script>/* Curva de barril de RetroCAT (curvatura 0.5), a resolución de pantalla para que el borde no quede en
+   escalones. Además arma una máscara con el borde suavizado (1,5 px) para el corte contra el negro.
+   Los dos mapas se guardan por tamaño de pantalla, así cambiar de página no los vuelve a calcular. */
+window.catMapa=function(W,H){
+  var fi=document.querySelectorAll('#barril feImage'),fd=document.querySelector('#barril feDisplacementMap'),clave='catMapa2:'+W+'x'+H,g;
+  try{g=JSON.parse(sessionStorage.getItem(clave)||'null')}catch(e){}
+  if(!g){
+    var K=.25,mw=Math.min(W,1920),mh=Math.round(H*mw/W),n=mw*mh,d=new Float32Array(n*2),a=new Float32Array(n),S=0,i,j,k,u,v,cx,cy,f,su,sv;
+    for(j=0;j<mh;j++)for(i=0;i<mw;i++){u=(i+.5)/mw;v=(j+.5)/mh;cx=u-.5;cy=v-.5;f=(1+K*(cx*cx+cy*cy))*(1-.23*K);su=cx*f+.5;sv=cy*f+.5;k=j*mw+i;
+      d[k*2]=(su-u)*W;d[k*2+1]=(sv-v)*H;S=Math.max(S,Math.abs(d[k*2]),Math.abs(d[k*2+1]));
+      a[k]=Math.max(0,Math.min(1,Math.min(su*W,(1-su)*W,sv*H,(1-sv)*H)/1.5))}
+    S=S*2+2;
+    var c=document.createElement('canvas');c.width=mw;c.height=mh;var x=c.getContext('2d'),im=x.createImageData(mw,mh),b=x.createImageData(mw,mh);
+    for(k=0;k<n;k++){im.data[k*4]=Math.round((.5+d[k*2]/S)*255);im.data[k*4+1]=Math.round((.5+d[k*2+1]/S)*255);im.data[k*4+3]=255;b.data[k*4+3]=Math.round(a[k]*255)}
+    x.putImageData(im,0,0);var m1=c.toDataURL();x.clearRect(0,0,mw,mh);x.putImageData(b,0,0);var m2=c.toDataURL();
+    g={m:m1,b:m2,s:S.toFixed(2)};
+    try{Object.keys(sessionStorage).forEach(function(k){if(k.indexOf('catMapa')===0)sessionStorage.removeItem(k)});sessionStorage.setItem(clave,JSON.stringify(g))}catch(e){}
+  }
+  for(var q=0;q<2;q++){fi[q].setAttribute('href',q?g.b:g.m);fi[q].setAttribute('x',0);fi[q].setAttribute('y',0);fi[q].setAttribute('width',W);fi[q].setAttribute('height',H)}
+  fd.setAttribute('scale',g.s);window.catMapaMedida=W+'x'+H;
+  /* hasta que el navegador decodifica los mapas, el filtro corre la imagen: la pantalla espera en negro */
+  var r=document.documentElement;r.classList.add('lente-cargando');
+  var listo=function(){r.classList.remove('lente-cargando')};
+  Promise.all([g.m,g.b].map(function(src){var im=new Image();im.src=src;return im.decode?im.decode().catch(function(){}):Promise.resolve()})).then(function(){requestAnimationFrame(function(){requestAnimationFrame(listo)})});
+  setTimeout(listo,600)};
+if(document.documentElement.classList.contains('lente-on'))try{catMapa(innerWidth,innerHeight)}catch(e){}</script>
+<a class="saltar" href="#main">Skip to content</a>
+<div class="tubo">
+  <header class="menu">
+    <div class="inicio-cat">
+      <a class="marca" href="../../" aria-label="CAT, home" aria-controls="menu-cat"><span class="gato" aria-hidden="true"></span>CAT-OS</a>
+      <div class="menu-cat" id="menu-cat" hidden>
+        <p class="menu-cat-lado" aria-hidden="true">CAT-OS <b>v3</b></p>
+        <ul>
+          <li><a href="../../">Home</a></li>
+          <li><a href="../../mods/">Mods</a></li><li><a href="../../eventos/">Events</a></li><li><a href="../../modelos/">Models</a></li><li><a href="../../musica/">Music</a></li><li><a href="../../proyectos/">Projects</a></li>
+          <li><a href="../../progreso/">Progress</a></li>
+          <li><a href="../../contacto/">Contact</a></li>
+          <li class="sep"><button type="button" data-cat="terminal">Terminal</button></li>
+          <li><button type="button" data-cat="apagar">Shut down…</button></li>
+        </ul>
+      </div>
+    </div>
+    <nav aria-label="Sections"><a href="../../">Home</a><a href="../../mods/" aria-current="page">Mods</a><a href="../../eventos/">Events</a><a href="../../modelos/">Models</a><a href="../../musica/">Music</a><a href="../../proyectos/">Projects</a><a href="../../progreso/">Progress</a><a href="../../contacto/">Contact</a></nav>
+    <div class="ajustes"><span class="reloj" data-reloj aria-hidden="true"></span><button class="power" type="button" aria-label="Turn the screen off or on"><span class="led"></span></button><button class="sonido" type="button" aria-pressed="true" aria-label="System sounds">SND</button><a class="idioma" href="../../es/mods/catstage/" hreflang="es" lang="es" aria-label="Ver en español"><span aria-current="true">EN</span>ES</a><div class="selector" role="radiogroup" aria-label="Screen mode"></div></div>
+  </header>
+  <main id="main" tabindex="-1">
+
+<section class="ventana">
+  <div class="barra"><span class="barra-t"><a href="../../mods/">Mods</a> / CATStage</span><span class="barra-d"><span class="cod" aria-hidden="true">cat://mods/catstage</span></span><span class="vbtn" aria-hidden="true"><i></i><i></i><i></i></span></div>
+  <div class="cuerpo">
+    <div class="proy ">
+      <div class="proy-media rv"><div class="visor hud" data-visor><span class="hud-b"></span>
+    <div class="visor-pant"><img src="../../media/mods/catstage/icono.webp" alt="CATStage" class="px"></div>
+    
+  </div></div>
+      <div class="proy-info rv">
+        
+        <h1 class="titulo-pag">CATStage</h1>
+        <p class="lead">Concert director: artists with skins and dances, and a timeline synced to the audio.</p>
+        <dl class="ficha"><dt>status</dt><dd><span class="estado e-haciendo">in progress</span></dd><dt>loader</dt><dd>NeoForge</dd><dt>minecraft</dt><dd>1.21.11</dd><dt>version</dt><dd>0.4.0</dd></dl>
+        
+        
+        <div class="texto"><p>A concert director for Minecraft. Private mod.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<nav class="pasos" aria-label="More work">
+  <a class="btn" href="../../mods/catbox/">← CATBox</a>
+  <a class="btn" href="../../mods/showcat/">ShowCAT →</a>
+</nav>
+  </main>
+  <footer class="pie">
+    <p class="firma"><span class="gato" aria-hidden="true"></span>A <span class="v">CAT</span> Signature</p>
+    <p class="chico">Code, Art &amp; Technology</p>
+  </footer>
+  <form class="consola" id="consola" autocomplete="off">
+  <label for="cli">esparrago@cat:~$</label>
+  <input id="cli" placeholder="help, cd mods or search something" aria-describedby="cli-resp" enterkeyhint="go">
+  <span class="resp" id="cli-resp" aria-live="polite"></span>
+  </form>
+</div>
+<div class="protector" aria-hidden="true"><span class="px"><span class="py"><span class="gato"></span></span></span></div>
+<div class="arranque" aria-hidden="true">
+  <div class="bios"><pre>CAT-OS BIOS v3.0   (C) Code, Art &amp; Technology
+
+CPU  ORION-01 ................ OK
+MEMORY  640K ................. OK
+MODS ......................... 12 OK
+EVENTS ....................... 02 OK
+MODELS ....................... 02 OK
+MUSIC ........................ 02 OK
+PROJECTS ..................... 02 OK
+
+Loading A CAT Signature...</pre><p>press any key to skip</p></div>
+  <div class="logo-boot"><span class="gato"></span><b>CAT<span class="v">-OS</span></b><i class="carga"><span></span><span></span><span></span></i><small>A CAT Signature</small></div>
+</div>
+<button class="prender" type="button" aria-label="Turn the screen on"><span>Click to power on</span></button>
+<div id="crt-capa" aria-hidden="true"></div>
+<div class="vidrio" aria-hidden="true"></div>
+
+<script src="../../recursos/sitio.js" defer></script>
+</body>
+</html>

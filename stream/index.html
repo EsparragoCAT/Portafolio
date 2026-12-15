@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<!-- sin "referer": la voz de Google rechaza los pedidos que dicen de qué página vienen -->
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAT Stream</title>
+<link rel="icon" href="assets/favicon-64.png">
+<link rel="stylesheet" href="assets/cat-stream.css">
+<style>
+  html, body { overflow: auto; background: var(--noche); font-size: 15px; }
+  body { min-height: 100vh; background: linear-gradient(var(--linea) 1px, transparent 1px) 0 0 / 40px 40px, linear-gradient(90deg, var(--linea) 1px, transparent 1px) 0 0 / 40px 40px, #050805; }
+  .top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 24px; background: var(--noche); border-bottom: 1px solid var(--linea); }
+  .marca { display: flex; align-items: center; gap: 12px; }
+  .marca .cat { width: 30px; }
+  .marca b { font: 900 18px/1 var(--display); }
+  .marca small { font: 500 11px/1 var(--mono); color: var(--liquen); letter-spacing: .1em; text-transform: uppercase; }
+  .pruebas { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .pruebas span { font: 500 11px/1 var(--mono); color: var(--liquen); text-transform: uppercase; letter-spacing: .08em; margin-right: 4px; }
+  main { max-width: 1240px; margin: 0 auto; padding: 28px 24px 80px; display: grid; gap: 22px; }
+  .caja { background: var(--musgo); border: 1px solid var(--linea); padding: 22px; display: grid; gap: 16px; }
+  h2 { margin: 0; display: flex; gap: 10px; align-items: baseline; font: 700 20px/1.2 var(--display); }
+  h3.sub { margin: 8px 0 0; padding-top: 14px; border-top: 1px solid var(--linea); font: 700 15px/1.2 var(--display); color: var(--hueso); }
+  h2 small { font: 500 12px/1 var(--mono); color: var(--verde); letter-spacing: .1em; }
+  p { margin: 0; color: var(--liquen); line-height: 1.5; }
+  p b, li b { color: var(--hueso); }
+  a { color: var(--verde); }
+  code { font: 500 13px/1.4 var(--mono); color: var(--verde); background: var(--noche); padding: 1px 6px; }
+  .campos { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+  label.campo { display: grid; gap: 6px; }
+  label.campo > span { font: 500 11px/1.2 var(--mono); color: var(--liquen); text-transform: uppercase; letter-spacing: .06em; }
+  input[type=text], input[type=password], input[type=number], select { width: 100%; min-height: 40px; padding: 8px 11px; background: var(--noche); color: var(--hueso); border: 1px solid var(--linea); font: 500 14px/1.3 var(--lectura); border-radius: 0; }
+  input:focus, select:focus { outline: none; border-color: var(--verde); }
+  .check { display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--hueso); }
+  .check input { accent-color: #0CEE00; width: 16px; height: 16px; }
+  .btn { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 14px; font: 700 11px/1 var(--display); text-transform: uppercase; letter-spacing: .04em; color: var(--hueso); box-shadow: inset 0 0 0 1px var(--linea); background: var(--noche); }
+  .btn:hover { color: var(--verde); box-shadow: inset 0 0 0 1px var(--verde); }
+  .btn:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
+  .btn.pri { background: var(--verde); color: var(--noche); box-shadow: none; }
+  .fuentes { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 18px; }
+  .fuente { background: var(--noche); border: 1px solid var(--linea); display: grid; align-content: start; }
+  .fu-cab { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 14px 16px 10px; }
+  .fu-cab b { font: 700 15px/1.2 var(--display); }
+  .fu-cab span { font: 400 20px/1 var(--pantalla); color: var(--verde); }
+  .fu-nota { margin: 0; padding: 0 16px 10px; font: 500 12px/1.5 var(--mono); color: var(--liquen); }
+  .fu-nota b { color: var(--verde); font-weight: 500; }
+  .vista { position: relative; overflow: hidden; background: repeating-conic-gradient(#0d150d 0 25%, #0a110a 0 50%) 0 0 / 22px 22px; border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); }
+  .vista iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; pointer-events: none; background: transparent; }
+  .fu-url { display: grid; grid-template-columns: 1fr auto; gap: 6px; padding: 12px 16px 4px; }
+  .fu-url input { font: 500 12px/1.3 var(--mono); color: var(--liquen); }
+  .fu-op { padding: 8px 16px 16px; display: grid; gap: 10px; }
+  .rango { grid-column: 1 / -1; }
+  .rango input { width: 100%; accent-color: #0CEE00; }
+  .rango output { color: var(--verde); }
+  .fu-op .campos { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+  ol, ul { margin: 0; padding-left: 20px; color: var(--liquen); display: grid; gap: 6px; line-height: 1.5; }
+  .estado { font: 500 13px/1.4 var(--mono); color: var(--liquen); }
+  .estado.ok { color: var(--verde); }
+  .aviso { border-left: 3px solid #ffb000; padding: 10px 14px; background: rgba(255,176,0,.08); color: #ffd98a; }
+  @media (max-width: 600px) { .top { flex-direction: column; align-items: flex-start; } main { padding: 20px 16px 60px; } .fuentes { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="marca"><span class="cat"></span><b>CAT</b><small>Panel de stream</small></div>
+  <div class="pruebas" id="pruebas">
+    <span>Probar en las vistas</span>
+    <button class="btn" data-a="follow">Follow</button>
+    <button class="btn" data-a="sub">Sub</button>
+    <button class="btn" data-a="gift">Regalo</button>
+    <button class="btn" data-a="giftbomb">Lluvia</button>
+    <button class="btn" data-a="bits">Bits</button>
+    <button class="btn" data-a="raid">Raid</button>
+    <button class="btn" data-c="1">Mensaje</button>
+    <label class="check" style="margin-left:6px"><input type="checkbox" id="sonar" checked> Con sonido</label>
+  </div>
+</header>
+
+<main>
+  <section class="caja">
+    <h2><small>01</small>Tu canal</h2>
+    <div class="campos">
+      <label class="campo"><span>Canal de Twitch</span><input type="text" id="canal" placeholder="tu_canal" autocomplete="off" spellcheck="false"></label>
+      <label class="campo"><span>Resolución del stream</span><select id="res"><option value="720">1280×720</option><option value="1080">1920×1080</option></select></label>
+      <label class="campo"><span>Volumen de alertas (%)</span><input type="number" id="volumen" min="0" max="100" value="80"></label>
+    </div>
+    <p>Sonidos: follow, sub, regalo, lluvia, bits y raid tienen cada uno el suyo (en <code>assets/sonidos/</code>; reemplazá el <code>.ogg</code> con el mismo nombre para cambiarlo). Probalos con los botones de arriba.</p>
+    <p>El chat, los subs, los regalos, los bits y los raids se leen del chat público: con el nombre del canal alcanza. En tu chat, <code>!test</code> o <code>!test raid</code> dispara una alerta de prueba (solo vos o tus mods).</p>
+  </section>
+
+  <section class="caja">
+    <h2><small>02</small>Voz (TTS en español)</h2>
+    <p>Cuando llega una alerta, una voz la anuncia: agradece follows, regalos y raids, y lee el mensaje de los subs y los bits.</p>
+    <div class="campos">
+      <label class="check"><input type="checkbox" id="tts"> Voz activada</label>
+      <label class="campo"><span>Motor</span><select id="ttsmotor">
+        <option value="auto">Automático (Google, que sale en el stream; si falla, Windows)</option>
+        <option value="navegador">Solo voces de Windows (suenan en tu PC, no en el stream)</option>
+        <option value="google">Solo Google</option></select></label>
+      <label class="campo rango"><span>Volumen de la voz: <output id="ttsvol-o"></output></span><input type="range" id="ttsvol" min="0" max="100" step="5"></label>
+      <label class="campo rango"><span>Velocidad: <output id="ttsvel-o"></output></span><input type="range" id="ttsvel" min="0.7" max="1.5" step="0.05"></label>
+      <label class="campo"><span>Letras máximas del mensaje</span><input type="number" id="ttsmax" min="20" max="300"></label>
+    </div>
+    <div class="pruebas" id="ttstipos">
+      <span>Qué alertas hablan</span>
+      <label class="check"><input type="checkbox" value="follow"> Follow</label>
+      <label class="check"><input type="checkbox" value="sub"> Sub</label>
+      <label class="check"><input type="checkbox" value="gift"> Regalo</label>
+      <label class="check"><input type="checkbox" value="giftbomb"> Lluvia</label>
+      <label class="check"><input type="checkbox" value="bits"> Bits</label>
+      <label class="check"><input type="checkbox" value="raid"> Raid</label>
+    </div>
+    <div class="campos">
+      <label class="campo"><span>Texto de prueba</span><input type="text" id="ttstexto" value="Orion se suscribió por seis meses. ¡Arriba el gato!"></label>
+    </div>
+    <div class="pruebas"><button class="btn pri" id="ttsprobar" type="button">Probar voz</button><span class="estado" id="tts-estado"></span></div>
+    <p>Las voces de Windows dependen de lo que tenga instalado tu PC (Configuración → Hora e idioma → Voz). Con Google, el texto del mensaje se manda a Google para generar el audio. Probá las dos en Meld con <code>!test sub</code> y quedate con la que suene.</p>
+  </section>
+
+  <section class="caja">
+    <h2><small>03</small>Follows y puntos del canal (opcional)</h2>
+    <p>Twitch no avisa los follows ni los canjes de puntos por el chat. Para usarlos hay que conectar tu cuenta una vez:</p>
+    <ol>
+      <li>Entrá a <a href="https://dev.twitch.tv/console/apps" target="_blank" rel="noopener">dev.twitch.tv/console/apps</a> con tu cuenta y tocá <b>Registrar tu aplicación</b>.</li>
+      <li>Nombre: el que quieras (por ejemplo <code>CAT Stream</code>). Categoría: <b>Broadcaster Suite</b>. Tipo de cliente: <b>Público</b>.</li>
+      <li>En <b>URL de redirección OAuth</b> pegá exactamente: <code id="redir"></code></li>
+      <li>Copiá el <b>Client ID</b>, pegalo acá abajo y tocá <b>Conectar con Twitch</b>.</li>
+    </ol>
+    <div class="campos">
+      <label class="campo"><span>Client ID</span><input type="text" id="cid" autocomplete="off" spellcheck="false"></label>
+    </div>
+    <div class="pruebas">
+      <button class="btn pri" id="conectar" type="button">Conectar con Twitch</button>
+      <button class="btn" id="desconectar" type="button">Desconectar</button>
+      <span class="estado" id="tw-estado"></span>
+    </div>
+    <p class="aviso">Con la cuenta conectada, las URL de <b>Alertas</b>, <b>Barra</b> y <b>Fondo: la nave</b> llevan tu token (solo puede leer follows y canjes de puntos). No las muestres en pantalla ni las compartas. Si ya estabas conectado de antes, tocá Conectar otra vez para sumar el permiso de los puntos. El token dura unos 60 días; cuando venza, volvé a tocar Conectar y actualizá la URL en Meld.</p>
+  </section>
+
+  <section class="caja">
+    <h2><small>04</small>IA de la nave · puntos del canal</h2>
+    <p>Cuando alguien canjea puntos, la habitación reacciona y <b>CAT·OS</b>, la IA de la nave, lo anuncia con voz robótica (muy educada, te dice "Operador" y cada tanto se traba). La voz y las reacciones de Orion salen de la fuente <b>Alertas</b>, que está en todas las escenas: así funcionan aunque estés en la del juego. La nave hace sus efectos cuando está en pantalla, y si estabas en otra escena los muestra al volver. En Meld, dejale el audio activado a la capa de Alertas.</p>
+    <p>Creá las recompensas en Twitch (Panel de creador → Puntos del canal → Administrar recompensas). Lo que cuenta son las palabras del título, no hace falta que sea exacto:</p>
+    <ul>
+      <li><b>Hablale a la nave</b> (activá "Pedir texto"): la IA lee el mensaje del espectador.</li>
+      <li><b>Apagar las luces</b>: apagón con parpadeo; quedan la ventana y el letrero. Orion también queda en penumbra.</li>
+      <li><b>Pintar la nave</b> (con texto: rojo, azul, violeta, rosa, naranja, amarillo, celeste, lima, dorado… o un #hex): 40 s de ese color.</li>
+      <li><b>Acariciar al dron gato</b>: el dron da vueltas por el cuarto. · <b>Llamar a la flota</b>: pasan tres naves por la ventana.</li>
+      <li><b>Alerta roja</b>: sirenas cortas. · <b>Lluvia de chispas</b>. · <b>Hidratate, Orion</b>: te recuerda tomar agua.</li>
+      <li>Cualquier otra recompensa: la IA la anuncia y queda en el monitor.</li>
+    </ul>
+    <p>En tu chat (vos o mods): <code>!callar</code> corta la voz al instante y <code>!canje luces</code> (o <code>!canje color rojo</code>, <code>!canje hablar hola</code>…) prueba un canje en vivo.</p>
+    <div class="campos">
+      <label class="check"><input type="checkbox" id="iaon"> Voz de la IA activada</label>
+      <label class="campo"><span>Motor</span><select id="iamotor">
+        <option value="auto">Automático (Google con efecto robot)</option>
+        <option value="google">Solo Google</option>
+        <option value="navegador">Voces de Windows (sin efecto)</option></select></label>
+      <label class="campo rango"><span>Volumen: <output id="iavol-o"></output></span><input type="range" id="iavol" min="0" max="100" step="5"></label>
+      <label class="campo rango"><span>Tono: <output id="iagrave-o"></output></span><input type="range" id="iagrave" min="70" max="105" step="1"></label>
+      <label class="campo rango"><span>Efecto robot: <output id="iaefecto-o"></output></span><input type="range" id="iaefecto" min="0" max="100" step="5"></label>
+      <label class="campo rango"><span>Trabas y arrebatos: <output id="iatrabas-o"></output></span><input type="range" id="iatrabas" min="0" max="100" step="5"></label>
+      <label class="campo"><span>Cómo te llama</span><input type="text" id="iatrato"></label>
+      <label class="campo"><span>Nombre de la IA</span><input type="text" id="ianombre"></label>
+      <label class="campo"><span>Letras máximas del mensaje</span><input type="number" id="iamax" min="20" max="500"></label>
+      <label class="campo"><span>Palabras bloqueadas (con coma)</span><input type="text" id="iabloquear" spellcheck="false"></label>
+    </div>
+    <div class="pruebas"><button class="btn pri" id="iaprobar" type="button">Probar voz</button><button class="btn" id="iacallar" type="button">Callar</button><span class="estado" id="ia-estado"></span></div>
+    <div class="pruebas" id="canjes">
+      <span>Probar canje en las vistas</span>
+      <button class="btn" data-k="hablar">Hablar</button>
+      <button class="btn" data-k="luces">Luces</button>
+      <button class="btn" data-k="color">Color</button>
+      <button class="btn" data-k="gato">Dron gato</button>
+      <button class="btn" data-k="flota">Flota</button>
+      <button class="btn" data-k="alerta">Alerta roja</button>
+      <button class="btn" data-k="chispas">Chispas</button>
+      <button class="btn" data-k="agua">Agua</button>
+    </div>
+    <h3 class="sub">Orion en Dragetube</h3>
+    <p>Con la API local de Dragetube, Orion copia la luz de la nave: cuando la nave cambia de color (alertas, "Pintar la nave"), la luz de su escena toma ese color; con el apagón queda en penumbra azul, y cuando la IA tiene un arrebato la luz titila como un cortocircuito y Orion niega con la cabeza. En un raid se asusta y gira, salta con las chispas, gira con el dron y asiente con el agua.</p>
+    <p>Necesita Dragetube <b>0.9.3</b> o más nuevo. En versiones viejas usa filtros rápidos del avatar con estos nombres: <b>Noche, Glitch, Rojo, Azul, Violeta, Rosa, Naranja y Amarillo</b>. Si tu avatar tiene alguno, se usa también en la versión nueva.</p>
+    <p>En Dragetube: Ajustes → Addons → <b>Stream</b> prendido, y Ajustes → OBS y conexión → <b>API local</b> prendida. Tocá <b>Copiar clave</b> ahí y pegala acá.</p>
+    <div class="campos">
+      <label class="campo"><span>Clave de la API de Dragetube</span><input type="password" id="dtkey" autocomplete="off" spellcheck="false" placeholder="pegá la clave"></label>
+      <label class="campo"><span>Puerto de Dragetube</span><input type="number" id="dtpuerto" min="1" max="65535"></label>
+    </div>
+    <div class="pruebas"><button class="btn pri" id="dtprobar" type="button">Probar con Orion</button><span class="estado" id="dt-estado"></span></div>
+    <p class="aviso">La clave queda en las URL de <b>Fondo: la nave</b> y <b>Alertas</b>: no las muestres en pantalla. Si alguna vez se ve, tocá "Clave nueva" en Dragetube y pegá la nueva acá.</p>
+    <p>La voz usa el servicio de Google (el texto se manda a Google para generar el audio). Si Meld deja procesar ese audio, suena con efecto robot completo; si no, suena más grave con estática y bips. Las vistas previas de abajo van en silencio: la voz de prueba suena con el botón de acá.</p>
+  </section>
+
+  <section class="caja">
+    <h2><small>05</small>Música · DrageSound</h2>
+    <p>Con la API de DrageSound, el monitor chico del escritorio de la nave muestra lo que suena (portada, canción, artista, lo que sigue y el progreso), una luz al lado toma el color de la portada y en comunicaciones aparece cada canción nueva. Además está la capa <b>Música</b> abajo, para ponerla en cualquier escena.</p>
+    <p>En DrageSound prendé la <b>API para desarrolladores</b> y pegá su clave acá. Es de solo lectura: no puede pausar ni tocar la cola.</p>
+    <div class="campos">
+      <label class="campo"><span>Clave de la API de DrageSound</span><input type="password" id="dskey" autocomplete="off" spellcheck="false" placeholder="pegá la clave"></label>
+      <label class="campo"><span>Puerto de DrageSound</span><input type="number" id="dspuerto" min="1" max="65535"></label>
+    </div>
+    <div class="pruebas"><button class="btn pri" id="dsprobar" type="button">Ver qué suena</button><span class="estado" id="ds-estado"></span></div>
+    <p class="aviso">La clave queda en las URL de <b>Fondo: la nave</b> y <b>Música</b>: no las muestres en pantalla.</p>
+  </section>
+
+  <section class="caja">
+    <h2><small>06</small>Fuentes para Meld</h2>
+    <p>En Meld Studio: agregá una capa de tipo <b>navegador / Browser</b> a la escena, pegá la URL y poné el tamaño indicado (ya está calculado para la resolución que elegiste arriba). El marco de cámara va del mismo tamaño que tu cámara: si la tuya es otra medida, usá esa. El chat podés hacerlo más ancho o más alto en Meld: la letra crece con el ancho, y además tiene su propio control de tamaño. Cualquier cambio de opciones acá cambia la URL: copiala de nuevo.</p>
+    <div class="campos"><label class="campo"><span>Carpeta del kit en tu PC (para la nave, las alertas y la música)</span><input type="text" id="local" spellcheck="false" placeholder="C:\Users\…\Desktop\Diseño\stream"></label></div>
+    <p>La nave y las alertas (por Dragetube) y la música (por DrageSound) hablan con programas de tu PC, y una página abierta desde internet no puede hacerlo. Por eso esas tres capas tienen que abrirse como archivo de tu PC: si escribís acá la carpeta, sus URL ya salen apuntando a ella. Las demás pueden quedar con el link de internet.</p>
+    <label class="check"><input type="checkbox" id="demo"> Vistas previas en modo demo (eventos de ejemplo automáticos)</label>
+    <div class="fuentes" id="fuentes"></div>
+  </section>
+</main>
+
+<script src="assets/nave-ia.js"></script>
+<script src="assets/dragetube.js"></script>
+<script>
+(function () {
+  const $ = (s) => document.querySelector(s);
+  const base = location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, '');
+  const self = base + 'index.html';
+  $('#redir').textContent = location.origin + location.pathname;
+
+  /* ---------- estado guardado ---------- */
+  const KEY = 'cat-stream';
+  let S = { canal: '', volumen: 80, cid: '', token: '', demo: false, res: '720', o: {}, tts: { on: true, motor: 'auto', vol: 100, vel: 1, max: 180, tipos: ['follow', 'sub', 'gift', 'giftbomb', 'bits', 'raid'] },
+    ia: { on: true, motor: 'auto', vol: 85, grave: 86, efecto: 60, trabas: 50, trato: 'Operador', nombre: 'CAT·OS', max: 200, bloquear: '' },
+    dt: { key: '', puerto: 7777 }, ds: { key: '', puerto: 7766 }, local: '' };
+  const IA_DEF = { ...S.ia };
+  try { const saved = JSON.parse(localStorage.getItem(KEY)) || {}; S = { ...S, ...saved, tts: { ...S.tts, ...(saved.tts || {}) }, ia: { ...S.ia, ...(saved.ia || {}) }, dt: { ...S.dt, ...(saved.dt || {}) }, ds: { ...S.ds, ...(saved.ds || {}) } }; } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+  // vuelta de Twitch con el token en el hash
+  if (location.hash.includes('access_token=')) {
+    const h = new URLSearchParams(location.hash.slice(1));
+    S.token = h.get('access_token') || ''; save();
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+
+  /* ---------- fuentes ---------- */
+  const FU = [
+    { id: 'nave', name: 'Fondo: la nave', size: [1920, 1080], file: 'habitacion.html', twitch: true, local: true,
+      ops: [['meta', 'Meta de subs (0 = sin meta)', 'number', 0], ['inicio', 'Hora de inicio (ej. 20:30)', 'text', ''], ['calidad', 'Calidad', 'select', 'alta', ['alta', 'baja']]] },
+    { id: 'alertas', name: 'Alertas', size: [1920, 1080], file: 'alertas.html', twitch: true, local: true,
+      ops: [['duracion', 'Duración (s)', 'number', 7], ['minbits', 'Bits mínimos', 'number', 1], ['mensajes', 'Mostrar mensaje', 'check', true]] },
+    { id: 'chat', name: 'Chat', size: [480, 800], file: 'chat.html',
+      ops: [['panel', 'Con fondo y título', 'check', true], ['lado', 'Lado', 'select', 'izq', ['izq', 'der']], ['borrar', 'Borrar tras (s, 0 = nunca)', 'number', 0], ['escala', 'Tamaño de letra', 'range', 125]] },
+    { id: 'inicio', name: 'Escena: empezando', size: [1920, 1080], file: 'escena.html', fixed: { modo: 'inicio' },
+      ops: [['min', 'Cuenta regresiva (min)', 'number', 5], ['titulo', 'Título propio', 'text', '']] },
+    { id: 'pausa', name: 'Escena: vuelvo enseguida', size: [1920, 1080], file: 'escena.html', fixed: { modo: 'pausa' },
+      ops: [['min', 'Cuenta regresiva (min)', 'number', 0], ['titulo', 'Título propio', 'text', '']] },
+    { id: 'fin', name: 'Escena: fin', size: [1920, 1080], file: 'escena.html', fixed: { modo: 'fin' },
+      ops: [['titulo', 'Título propio', 'text', ''], ['sub', 'Bajada', 'text', '']] },
+    { id: 'camara', name: 'Marco de cámara', size: [960, 540], file: 'camara.html',
+      ops: [['nombre', 'Nombre', 'text', 'ESPARRAGO'], ['abajo', 'Texto de abajo', 'text', 'A CAT SIGNATURE'], ['redondo', 'Esquinas redondas', 'check', false]] },
+    { id: 'reaccion', name: 'Escena: reacción a videos', size: [1920, 1080], file: 'reaccion.html',
+      // dónde van el video, la cámara y el chat (debajo de esta capa los dos primeros, encima el chat)
+      nota: () => { const r = (x, y, w, h) => `<b>${[x, y, w, h].map((n) => Math.round(n * K())).join(' · ')}</b>`;
+        return `Video debajo: ${r(32, 88, 1344, 756)}<br>Cámara debajo: ${r(1408, 88, 480, 270)}<br>Chat encima (sin fondo ni título): ${r(1408, 440, 480, 560)}<br>x · y · ancho · alto. En vivo, "!viendo Título | Canal" en tu chat cambia el título.`; },
+      ops: [['titulo', 'Qué estás viendo', 'text', ''], ['de', 'De (canal o autor)', 'text', ''], ['nombre', 'Nombre de la cámara', 'text', 'ESPARRAGO'], ['pie', 'Texto chico de la firma', 'text', 'YOUTUBE @ESPARRAGOH']] },
+    { id: 'musica', name: 'Música (DrageSound)', size: [720, 180], file: 'musica.html', local: true,
+      ops: [['mostrar', 'Mostrar', 'select', 'siempre', ['siempre', 'cambio']], ['segundos', 'Segundos a la vista (con "cambio")', 'number', 12], ['pausa', 'En pausa', 'select', 'ocultar', ['ocultar', 'mostrar']], ['lado', 'Entra por', 'select', 'izq', ['izq', 'der']], ['color', 'Color de la portada', 'check', true]] },
+    { id: 'barra', name: 'Barra inferior', size: [1920, 64], file: 'barra.html', twitch: true,
+      ops: [['msgs', 'Mensajes (separados por |)', 'text', 'Seguime en YouTube: @Esparragoh|Mis mods: github.com/EsparragoCAT|A CAT Signature'], ['ultimos', 'Últimos (sub,bits,raid,follow)', 'text', 'sub,bits,raid']] }
+  ];
+
+  const K = () => (S.res === '1080' ? 1 : 2 / 3);
+  // C:\carpeta\stream → file:///C:/carpeta/stream/
+  const carpeta = () => {
+    let c = String(S.local || '').trim().replace(/^"|"$/g, ''); if (!c) return '';
+    if (!/^file:/i.test(c)) c = 'file:///' + c.replace(/\\/g, '/').replace(/^\/+/, '');
+    return encodeURI(decodeURI(c.replace(/\/?$/, '/')));
+  };
+  const sz = (f) => [Math.round(f.size[0] * K()), Math.round(f.size[1] * K())];
+
+  function url(f, preview) {
+    const p = new URLSearchParams();
+    if (S.canal) p.set('canal', S.canal.toLowerCase().trim());
+    Object.entries(f.fixed || {}).forEach(([k, v]) => p.set(k, v));
+    const o = S.o[f.id] || {};
+    for (const [k, , type, def] of f.ops) {
+      const v = k in o ? o[k] : def;
+      if (type === 'check') { if (v !== def) p.set(k, v ? '1' : '0'); else if (v && k === 'panel') p.set(k, '1'); }
+      else if (String(v) !== String(def) || ['min', 'nombre'].includes(k)) { if (v !== '' && v != null) p.set(k, v); }
+    }
+    if (f.id === 'alertas') {
+      p.set('volumen', S.volumen);
+      const T = S.tts;
+      if (!T.on || preview) p.set('tts', '0');
+      else {
+        if (T.motor !== 'auto') p.set('ttsmotor', T.motor);
+        if (T.vol !== 100) p.set('ttsvol', T.vol);
+        if (T.vel !== 1) p.set('ttsvel', T.vel);
+        if (T.max !== 180) p.set('ttsmax', T.max);
+        if (T.tipos.length !== 6) p.set('ttstipos', T.tipos.join(',') || 'ninguno');
+      }
+    }
+    if (f.id === 'camara' && K() !== 1) p.set('zoom', K().toFixed(3));
+    // la IA y Orion: la voz sale de las alertas y la nave muestra el texto; las dos tienen que elegir las mismas frases
+    if (f.id === 'nave' || f.id === 'alertas') {
+      const A = S.ia, m = { motor: 'iamotor', vol: 'iavol', grave: 'iagrave', efecto: 'iaefecto', trabas: 'iatrabas', trato: 'iatrato', nombre: 'ianombre', max: 'iamax', bloquear: 'iabloquear' };
+      if (!A.on) p.set('ia', '0');
+      else for (const [k, q] of Object.entries(m)) if (String(A[k]) !== String(IA_DEF[k]) && A[k] !== '') p.set(q, A[k]);
+      // las vistas previas no le mandan nada a Dragetube (no tocan a Orion en vivo)
+      if (S.dt.key && !preview) { p.set('dtkey', S.dt.key); if (+S.dt.puerto !== 7777) p.set('dtpuerto', S.dt.puerto); }
+    }
+    if (f.id === 'nave') { p.delete('calidad'); if ((S.o.nave || {}).calidad === 'baja') p.set('calidad', 'baja'); }
+    if (f.id === 'chat') {
+      let e = (S.o.chat || {}).escala ?? 125;
+      if (e < 10) e = Math.round(e * 125); // guardado de la versión anterior (1 = tamaño viejo)
+      if (e !== 125) p.set('escala', (e / 100).toFixed(2)); else p.delete('escala');
+    }
+    if ((f.id === 'nave' || f.id === 'musica') && S.ds.key) { p.set('dskey', S.ds.key); if (+S.ds.puerto !== 7766) p.set('dspuerto', S.ds.puerto); }
+    if (f.twitch && S.cid && S.token && !preview) { p.set('cid', S.cid); p.set('token', S.token); }
+    if (preview) { p.set('sonido', '0'); if (S.demo) p.set('demo', '1'); }
+    // el token y la clave van después del #: esa parte no se le manda al servidor que aloja la página
+    const h = new URLSearchParams();
+    for (const k of ['token', 'dtkey', 'dskey']) if (p.has(k)) { h.set(k, p.get(k)); p.delete(k); }
+    const raiz = f.local && !preview && carpeta() ? carpeta() : base;
+    return raiz + f.file + '?' + p.toString() + (h.toString() ? '#' + h.toString() : '');
+  }
+
+  const box = $('#fuentes');
+  box.innerHTML = FU.map((f) => `
+    <article class="fuente" data-f="${f.id}">
+      <div class="fu-cab"><b>${f.name}</b><span>${sz(f)[0]}×${sz(f)[1]}</span></div>${f.nota ? `<p class="fu-nota">${f.nota()}</p>` : ''}
+      <div class="vista" style="aspect-ratio:${sz(f)[0]}/${Math.max(sz(f)[1], sz(f)[0] / 6)}"><iframe title="Vista previa: ${f.name}" width="${sz(f)[0]}" height="${sz(f)[1]}"></iframe></div>
+      <div class="fu-url"><input type="text" readonly aria-label="URL de ${f.name}"><button class="btn pri" type="button" data-copy>Copiar</button></div>
+      <div class="fu-op"><div class="campos">${f.ops.map(([k, lbl, type, def, choices]) => {
+        const v = (S.o[f.id] || {})[k] ?? def;
+        if (type === 'check') return `<label class="check"><input type="checkbox" data-k="${k}" ${v ? 'checked' : ''}> ${lbl}</label>`;
+        if (type === 'select') return `<label class="campo"><span>${lbl}</span><select data-k="${k}">${choices.map((c) => `<option ${c === v ? 'selected' : ''}>${c}</option>`).join('')}</select></label>`;
+        if (type === 'range') return `<label class="campo rango"><span>${lbl}: <output>${v}%</output></span><input type="range" min="60" max="250" step="5" data-k="${k}" value="${v}"></label>`;
+        return `<label class="campo"><span>${lbl}</span><input type="${type}" data-k="${k}" value="${String(v).replace(/"/g, '&quot;')}"></label>`;
+      }).join('')}</div></div>
+    </article>`).join('');
+
+  function scale(art) {
+    const v = art.querySelector('.vista'), fr = art.querySelector('iframe');
+    const s = v.clientWidth / fr.width; fr.style.transform = `scale(${s})`;
+    if (+fr.height * s < v.clientHeight) fr.style.top = (v.clientHeight - fr.height * s) / 2 + 'px';
+  }
+  const ro = new ResizeObserver((es) => es.forEach((e) => scale(e.target.closest('.fuente'))));
+
+  function refresh(onlyId) {
+    for (const f of FU) {
+      if (onlyId && f.id !== onlyId) continue;
+      const art = box.querySelector(`[data-f="${f.id}"]`);
+      art.querySelector('.fu-url input').value = url(f, false);
+      const fr = art.querySelector('iframe'), src = url(f, true);
+      if (fr.dataset.src !== src) { fr.dataset.src = src; fr.src = src; }
+    }
+  }
+  box.querySelectorAll('.fuente').forEach((a) => { ro.observe(a.querySelector('.vista')); });
+
+  box.addEventListener('input', (e) => {
+    const el = e.target.closest('[data-k]'); if (!el) return;
+    const id = el.closest('.fuente').dataset.f;
+    S.o[id] = S.o[id] || {};
+    S.o[id][el.dataset.k] = el.type === 'checkbox' ? el.checked : (el.type === 'number' || el.type === 'range') ? +el.value : el.value;
+    if (el.type === 'range') el.closest('label').querySelector('output').textContent = el.value + '%';
+    save(); clearTimeout(refresh.t); refresh.t = setTimeout(() => refresh(id), 400);
+  });
+  box.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-copy]'); if (!b) return;
+    const inp = b.previousElementSibling;
+    try { await navigator.clipboard.writeText(inp.value); } catch (err) { inp.select(); document.execCommand('copy'); }
+    b.textContent = 'Copiada'; setTimeout(() => { b.textContent = 'Copiar'; }, 1400);
+  });
+
+  /* ---------- canal y opciones generales ---------- */
+  $('#res').value = S.res; $('#res').addEventListener('change', (e) => { S.res = e.target.value; save(); location.reload(); });
+  $('#canal').value = S.canal; $('#volumen').value = S.volumen; $('#cid').value = S.cid; $('#demo').checked = S.demo;
+  $('#canal').addEventListener('input', (e) => { S.canal = e.target.value.replace(/[^a-zA-Z0-9_]/g, ''); save(); clearTimeout(refresh.t); refresh.t = setTimeout(() => refresh(), 500); });
+  $('#volumen').addEventListener('input', (e) => { S.volumen = Math.max(0, Math.min(100, +e.target.value || 0)); save(); refresh('alertas'); });
+  $('#cid').addEventListener('input', (e) => { S.cid = e.target.value.trim(); save(); });
+  $('#demo').addEventListener('change', (e) => { S.demo = e.target.checked; save(); refresh(); });
+  $('#local').value = S.local || '';
+  $('#local').addEventListener('input', (e) => { S.local = e.target.value; save(); clearTimeout(refresh.t); refresh.t = setTimeout(() => refresh(), 400); });
+
+  /* ---------- pruebas ---------- */
+  $('#pruebas').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    const msg = b.dataset.a ? { cat: 'alert', kind: b.dataset.a } : { cat: 'chat' };
+    box.querySelectorAll('iframe').forEach((fr) => fr.contentWindow && fr.contentWindow.postMessage(msg, '*'));
+    // las vistas previas van en silencio; el sonido de prueba suena acá, al volumen elegido
+    if (b.dataset.a && $('#sonar').checked) {
+      const play = (n, g) => { const a = new Audio('assets/sonidos/' + n + '.ogg'); a.volume = Math.min(1, g * S.volumen / 100); a.play().catch(() => {}); };
+      play('encender', 0.45); setTimeout(() => play(b.dataset.a, 1), 140);
+    }
+  });
+
+  /* ---------- conexión para follows ---------- */
+  async function check() {
+    const st = $('#tw-estado');
+    if (!S.cid || !S.token) { st.textContent = 'Sin conectar.'; st.className = 'estado'; return; }
+    try {
+      const r = await fetch('https://id.twitch.tv/oauth2/validate', { headers: { Authorization: 'OAuth ' + S.token } });
+      if (!r.ok) throw 0;
+      const j = await r.json();
+      const days = Math.floor(j.expires_in / 86400);
+      const puntos = (j.scopes || []).includes('channel:read:redemptions');
+      st.textContent = `Conectado como ${j.login}${days ? ` · vence en ${days} días` : ''}.${puntos ? '' : ' Falta el permiso de puntos del canal: tocá Conectar otra vez.'}`; st.className = puntos ? 'estado ok' : 'estado';
+      if (!S.canal) { S.canal = j.login; $('#canal').value = j.login; save(); refresh(); }
+    } catch (e) { st.textContent = 'El token venció o no es válido: tocá Conectar de nuevo.'; st.className = 'estado'; }
+  }
+  $('#conectar').addEventListener('click', () => {
+    if (!S.cid) { $('#cid').focus(); $('#tw-estado').textContent = 'Primero pegá el Client ID.'; return; }
+    const p = new URLSearchParams({ client_id: S.cid, redirect_uri: location.origin + location.pathname, response_type: 'token', scope: 'moderator:read:followers channel:read:redemptions' });
+    location.href = 'https://id.twitch.tv/oauth2/authorize?' + p;
+  });
+  $('#desconectar').addEventListener('click', () => { S.token = ''; save(); check(); refresh(); });
+
+  /* ---------- voz ---------- */
+  const T = S.tts;
+  const syncTts = () => { $('#ttsvol-o').textContent = T.vol + '%'; $('#ttsvel-o').textContent = '×' + (+T.vel).toFixed(2); };
+  $('#tts').checked = T.on; $('#ttsmotor').value = T.motor; $('#ttsvol').value = T.vol; $('#ttsvel').value = T.vel; $('#ttsmax').value = T.max;
+  document.querySelectorAll('#ttstipos input').forEach((i) => { i.checked = T.tipos.includes(i.value); });
+  syncTts();
+  const ttsChanged = () => { syncTts(); save(); clearTimeout(refresh.t); refresh.t = setTimeout(() => refresh('alertas'), 300); };
+  $('#tts').addEventListener('change', (e) => { T.on = e.target.checked; ttsChanged(); });
+  $('#ttsmotor').addEventListener('change', (e) => { T.motor = e.target.value; ttsChanged(); });
+  $('#ttsvol').addEventListener('input', (e) => { T.vol = +e.target.value; ttsChanged(); });
+  $('#ttsvel').addEventListener('input', (e) => { T.vel = +e.target.value; ttsChanged(); });
+  $('#ttsmax').addEventListener('input', (e) => { T.max = Math.max(20, Math.min(300, +e.target.value || 180)); ttsChanged(); });
+  $('#ttstipos').addEventListener('change', () => { T.tipos = [...document.querySelectorAll('#ttstipos input:checked')].map((i) => i.value); ttsChanged(); });
+  function esVoice() {
+    if (!('speechSynthesis' in window)) return null;
+    const vs = speechSynthesis.getVoices().filter((v) => /^es(-|_|$)/i.test(v.lang));
+    return vs.find((v) => /es-(ar|mx|us|419)/i.test(v.lang)) || vs[0] || null;
+  }
+  if ('speechSynthesis' in window) speechSynthesis.getVoices();
+  $('#ttsprobar').addEventListener('click', () => {
+    const text = $('#ttstexto').value.trim(), st = $('#tts-estado');
+    if (!text) return;
+    // igual que en las alertas: "auto" usa Google (sale en el stream) y Windows solo si se elige
+    const v = T.motor === 'navegador' ? esVoice() : null;
+    if (v) {
+      const u = new SpeechSynthesisUtterance(text); u.voice = v; u.lang = v.lang; u.rate = T.vel; u.volume = T.vol / 100;
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+      st.textContent = `Voz de Windows: ${v.name}`; st.className = 'estado ok';
+    } else if (T.motor === 'navegador') {
+      st.textContent = 'Este navegador no tiene voces en español instaladas.'; st.className = 'estado';
+    } else {
+      const a = new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=es&q=' + encodeURIComponent(text.slice(0, 190)));
+      a.volume = T.vol / 100; a.playbackRate = Math.max(0.8, Math.min(1.5, T.vel));
+      a.play().then(() => { st.textContent = 'Voz de Google'; st.className = 'estado ok'; }).catch(() => { st.textContent = 'No se pudo usar la voz de Google desde acá.'; st.className = 'estado'; });
+    }
+  });
+
+  /* ---------- IA de la nave ---------- */
+  const A = S.ia;
+  const pct = (k) => $('#' + k + '-o');
+  const syncIa = () => { pct('iavol').textContent = A.vol + '%'; pct('iagrave').textContent = A.grave + '%'; pct('iaefecto').textContent = A.efecto + '%'; pct('iatrabas').textContent = A.trabas + '%'; };
+  const iaCfg = () => ({ ia: A.on ? '1' : '0', iamotor: A.motor, iavol: A.vol, iagrave: A.grave, iaefecto: A.efecto, iatrabas: A.trabas, iatrato: A.trato, ianombre: A.nombre, iamax: A.max, iabloquear: A.bloquear, sonido: '1' });
+  $('#iaon').checked = A.on; $('#iamotor').value = A.motor;
+  for (const k of ['vol', 'grave', 'efecto', 'trabas', 'trato', 'nombre', 'max', 'bloquear']) $('#ia' + k).value = A[k];
+  syncIa();
+  const iaChanged = () => { syncIa(); save(); if (window.NaveIA) NaveIA.config(iaCfg()); clearTimeout(refresh.t); refresh.t = setTimeout(() => { refresh('nave'); refresh('alertas'); }, 400); };
+  $('#iaon').addEventListener('change', (e) => { A.on = e.target.checked; iaChanged(); });
+  $('#iamotor').addEventListener('change', (e) => { A.motor = e.target.value; iaChanged(); });
+  for (const k of ['vol', 'grave', 'efecto', 'trabas', 'max']) $('#ia' + k).addEventListener('input', (e) => { A[k] = +e.target.value; iaChanged(); });
+  for (const k of ['trato', 'nombre', 'bloquear']) $('#ia' + k).addEventListener('input', (e) => { A[k] = e.target.value.trim(); iaChanged(); });
+  if (window.NaveIA) NaveIA.config(iaCfg());
+  $('#iaprobar').addEventListener('click', () => {
+    const st = $('#ia-estado');
+    if (!window.NaveIA) { st.textContent = 'No se encontró assets/nave-ia.js'; return; }
+    NaveIA.config({ ...iaCfg(), ia: '1' });
+    NaveIA.callar();
+    st.textContent = 'Hablando…'; st.className = 'estado';
+    NaveIA.decir(NaveIA.frase(['luces', 'gato', 'agua', 'flota'][Math.floor(Math.random() * 4)], { name: 'Orion_42' })).then(() => {
+      const modos = { robot: 'Voz de Google con efecto robot completo.', grave: 'Voz de Google más grave (este navegador no deja aplicar el efecto completo; en Meld puede que sí).', windows: 'Voz de Windows.' };
+      st.textContent = modos[NaveIA.modo] || 'No se pudo reproducir la voz.'; st.className = NaveIA.modo ? 'estado ok' : 'estado';
+    });
+  });
+  $('#iacallar').addEventListener('click', () => { if (window.NaveIA) NaveIA.callar(); });
+  $('#canjes').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    box.querySelectorAll('iframe').forEach((fr) => fr.contentWindow && fr.contentWindow.postMessage({ cat: 'canje', kind: b.dataset.k }, '*'));
+  });
+
+  /* ---------- Dragetube ---------- */
+  const D = S.dt, dtSt = $('#dt-estado');
+  $('#dtkey').value = D.key; $('#dtpuerto').value = D.puerto;
+  const dtChanged = () => { save(); clearTimeout(refresh.t); refresh.t = setTimeout(() => { refresh('nave'); refresh('alertas'); }, 400); };
+  $('#dtkey').addEventListener('input', (e) => { D.key = e.target.value.trim(); dtChanged(); });
+  $('#dtpuerto').addEventListener('input', (e) => { D.puerto = Math.max(1, Math.min(65535, +e.target.value || 7777)); dtChanged(); });
+  if (window.Dragetube) Dragetube.on((m) => {
+    if (m.evento === 'respuesta') { dtSt.textContent = m.ok ? 'Orion respondió: ' + m.resultado : m.error; dtSt.className = m.ok ? 'estado ok' : 'estado'; }
+    else if (m.evento === 'estado' && m.estado) {
+      const hay = (m.estado.filtros || []).map((f) => f.nombre.toLowerCase());
+      const faltan = ['Noche', 'Glitch', 'Rojo', 'Azul', 'Violeta', 'Rosa', 'Naranja', 'Amarillo'].filter((n) => !hay.includes(n.toLowerCase()));
+      if (faltan.length) { dtSt.textContent = `Conectado. Al avatar "${m.estado.avatar && m.estado.avatar.nombre}" le faltan los filtros rápidos: ${faltan.join(', ')}.`; dtSt.className = 'estado'; }
+    }
+  });
+  $('#dtprobar').addEventListener('click', () => {
+    if (!window.Dragetube) return;
+    if (!D.key) { dtSt.textContent = 'Primero pegá la clave.'; dtSt.className = 'estado'; return; }
+    dtSt.textContent = 'Conectando…'; dtSt.className = 'estado';
+    Dragetube.config({ dtkey: D.key, dtpuerto: D.puerto });
+    Dragetube.emote('saltito');
+    setTimeout(() => { if (!Dragetube.conectado) { dtSt.textContent = 'No se pudo conectar: fijate que Dragetube esté abierto con el addon Stream y la API local prendidos, y que la clave y el puerto estén bien.'; dtSt.className = 'estado'; } }, 3000);
+  });
+
+  /* ---------- DrageSound ---------- */
+  const DSS = S.ds, dsSt = $('#ds-estado');
+  $('#dskey').value = DSS.key; $('#dspuerto').value = DSS.puerto;
+  const dsChanged = () => { save(); clearTimeout(refresh.t); refresh.t = setTimeout(() => { refresh('nave'); refresh('musica'); }, 400); };
+  $('#dskey').addEventListener('input', (e) => { DSS.key = e.target.value.trim(); dsChanged(); });
+  $('#dspuerto').addEventListener('input', (e) => { DSS.puerto = Math.max(1, Math.min(65535, +e.target.value || 7766)); dsChanged(); });
+  $('#dsprobar').addEventListener('click', async () => {
+    if (!DSS.key) { dsSt.textContent = 'Primero pegá la clave.'; dsSt.className = 'estado'; return; }
+    dsSt.textContent = 'Preguntando…'; dsSt.className = 'estado';
+    try {
+      const r = await fetch(`http://127.0.0.1:${DSS.puerto}/v1/sonando`, { headers: { Authorization: 'Bearer ' + DSS.key }, cache: 'no-store' });
+      if (r.status === 401) throw new Error('La clave no es la de DrageSound (o la cambiaste): copiala de nuevo.');
+      const j = await r.json(), so = j.sonando;
+      dsSt.textContent = so ? `${j.reproduciendo ? 'Sonando' : 'En pausa'}: ${so.titulo}${so.artista ? ' · ' + so.artista : ''}` : 'Conectado. Ahora no suena nada.';
+      dsSt.className = 'estado ok';
+    } catch (err) {
+      dsSt.textContent = err.message && !/fetch/i.test(err.message) ? err.message
+        : (location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) ? 'No se pudo conectar: fijate que DrageSound esté abierto con la API prendida y que el puerto esté bien.'
+        : 'Desde internet el navegador no deja hablar con DrageSound. Probalo abriendo este panel como archivo de tu PC (index.html de la carpeta del kit).';
+      dsSt.className = 'estado';
+    }
+  });
+
+  refresh(); check();
+})();
+</script>
+</body>
+</html>
