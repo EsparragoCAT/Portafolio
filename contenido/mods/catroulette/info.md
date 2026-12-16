@@ -1,7 +1,7 @@
 ---
 titulo: CATRoulette
 resumen: Ruleta de premios configurable desde el juego
-estado: haciendo
+estado: pausado
 etiquetas: neoforge, servidor
 orden: 15
 loader: NeoForge

@@ -1,7 +1,7 @@
 ---
 titulo: CATClaims
 resumen: Claims con un bloque ancla que protege la zona
-estado: haciendo
+estado: pausado
 etiquetas: neoforge, servidor
 orden: 14
 loader: NeoForge

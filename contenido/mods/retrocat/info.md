@@ -4,6 +4,7 @@ resumen: Cielo de 16 bits en pixel art y pantalla CRT. Client-Side
 estado: publicado
 etiquetas: neoforge, interfaz
 orden: 11
+oculto: si
 loader: NeoForge
 minecraft: 1.21.1
 version: 0.1.0
