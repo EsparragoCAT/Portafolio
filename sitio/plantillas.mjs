@@ -3,7 +3,7 @@
 let L = 'es';
 const EN = {
   Descargar: 'Download', Sitio: 'Website', versión: 'version', licencia: 'license', 'hecho con': 'made with', para: 'for', evento: 'event', 'mi rol': 'my role',
-  haciendo: 'in progress', idea: 'idea', pausado: 'paused', publicado: 'released',
+  haciendo: 'in progress', idea: 'idea', pausado: 'paused', publicado: 'completed', completado: 'completed',
   Inicio: 'Home', 'Progreso': 'Progress', 'Escríbeme': 'Get in touch', Reproductor: 'Player', Contactos: 'Contacts', Respuestas: 'Replies', 'Empezar de nuevo': 'Start over', 'escribiendo…': 'typing…', 'Sonidos del sistema': 'System sounds', Contacto: 'Contact', 'Saltar al contenido': 'Skip to content', 'CAT, inicio': 'CAT, home', Secciones: 'Sections', 'Modo de pantalla': 'Screen mode',
   'help, cd mods o buscá algo': 'help, cd mods or search something', Escuchar: 'Play', 'Otro tema': 'Next track', Música: 'Music',
   Filtrar: 'Filter', todo: 'all', 'Vacío por ahora.': 'Nothing here yet.', nombre: 'name', estado: 'status', 'qué hace': 'what it does',
@@ -15,7 +15,7 @@ const EN = {
    'en línea': 'online', 'Cuatro preguntas y el mensaje me llega directamente.': 'Four questions and it reaches me directly.', 'Tu respuesta': 'Your answer',
   'escribe y pulsa enter': 'type and press enter', Enviar: 'Send', 'También estoy en': 'Also on', 'Escribile a Esparrago': 'Write to Esparrago',
   'No está acá': "It's not here", 'abrir página': 'open page', objeto: 'object', objetos: 'objects', 'Encender la pantalla': 'Turn the screen on', 'Tocá para encender': 'Click to power on', Terminal: 'Terminal', Apagar: 'Shut down', 'Apagar o encender la pantalla': 'Turn the screen off or on',
-  'Error del sistema': 'System error', 'CAT-OS no encontró esta página. Puede que se haya mudado o que nunca haya existido.': "CAT-OS couldn't find this page. It may have moved, or it never existed.", Aceptar: 'OK', 'Trabajé con': 'Worked with', Ficha: 'Crew file', 'en curso': 'in progress', publicados: 'released', trabajos: 'works', Escritorio: 'Desktop',
+  'Error del sistema': 'System error', 'CAT-OS no encontró esta página. Puede que se haya mudado o que nunca haya existido.': "CAT-OS couldn't find this page. It may have moved, or it never existed.", Aceptar: 'OK', 'Trabajé con': 'Worked with', Ficha: 'Crew file', 'en curso': 'in progress', completados: 'completed', trabajos: 'works', Escritorio: 'Desktop',
   'Cargando A CAT Signature': 'Loading A CAT Signature', 'tocá cualquier tecla para saltar': 'press any key to skip', memoria: 'memory', alias: 'alias', 'Esa página no existe o se mudó.': "That page doesn't exist or it moved.", 'Volver al inicio': 'Back home', 'No encontrado': 'Not found', Chat: 'Chat', Idioma: 'Language',
 };
 const t = (s) => (L === 'en' && EN[s] !== undefined ? EN[s] : s);
@@ -29,7 +29,8 @@ const REDES = ['youtube', 'soundcloud', 'github', 'discord', 'twitch'];
 // Barra de título de cada ventana de CAT-OS: número, título, datos y los tres botones (decorativos).
 let numVentana = 0;
 const barra = (titulo, extra = '', codigo = '', num = false) => `<div class="barra">${num ? `<span class="nro" aria-hidden="true">${String(++numVentana).padStart(2, '0')}</span>` : ''}<span class="barra-t">${titulo}</span><span class="barra-d">${extra}${codigo ? `<span class="cod" aria-hidden="true">${codigo}</span>` : ''}</span><span class="vbtn" aria-hidden="true"><i></i><i></i><i></i></span></div>`;
-const estadoChip = (e) => (e ? `<span class="estado e-${e}">${t(e)}</span>` : '');
+const rotulo = (e) => t(e === 'publicado' ? 'completado' : e);
+const estadoChip = (e) => (e ? `<span class="estado e-${e}">${rotulo(e)}</span>` : '');
 const eq = '<span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>';
 const lineaDatos = (p) => [p.datos.loader, p.datos.minecraft, p.datos.version && 'v' + p.datos.version].filter(Boolean).join(' · ');
 
@@ -207,7 +208,7 @@ function filtros(proyectos) {
   if (estados.length + tags.length < 2) return '';
   return `<div class="filtros" role="group" aria-label="${t('Filtrar')}">
   <button type="button" aria-pressed="true" data-f="">${t('todo')} <span>${proyectos.length}</span></button>
-  ${estados.map((e) => `<button type="button" aria-pressed="false" data-f="e:${e}">${t(e)} <span>${proyectos.filter((p) => p.estado === e).length}</span></button>`).join('')}
+  ${estados.map((e) => `<button type="button" aria-pressed="false" data-f="e:${e}">${rotulo(e)} <span>${proyectos.filter((p) => p.estado === e).length}</span></button>`).join('')}
   ${tags.map((t) => `<button type="button" aria-pressed="false" data-f="t:${esc(t)}">#${esc(t)}</button>`).join('')}
 </div>`;
 }
@@ -307,7 +308,7 @@ ${oficios.length ? `<section class="ventana rv" data-app="oficio">
     </dl>
     <div class="medidores">
       ${barraDato(t('trabajos'), todos.length, todos.length)}
-      ${barraDato(t('publicados'), publicados, todos.length)}
+      ${barraDato(t('completados'), publicados, todos.length)}
       ${barraDato(t('en curso'), enCurso, todos.length)}
     </div>
     ${colab.length ? `<div class="colab"><span class="chico">${t('Trabajé con')}</span><p>${colab.map((c) => c.link ? `<a href="${esc(c.link)}" target="_blank" rel="noopener">${esc(c.titulo)}</a>` : esc(c.titulo)).join(' <i aria-hidden="true">·</i> ')}</p></div>` : ''}
@@ -317,7 +318,7 @@ ${oficios.length ? `<section class="ventana rv" data-app="oficio">
 ${ctx.secciones.map((sec) => `<section class="ventana carpeta-v" data-app="carpeta-${sec.slug}" data-temporal>
   ${barra(`C:\\CAT\\${esc(sec.titulo).toUpperCase()}`, `<a class="chico v" href="${sec.slug}/">${t('abrir página')}</a>`)}
   <div class="cuerpo">
-    <ul class="archivos">${sec.proyectos.map((p) => `<li><a href="${pre}${p.url}" title="${esc(p.resumen || '')}"><span class="ic">${iconoDe(p, pre)}</span><b>${esc(p.titulo)}</b>${p.estado ? `<span class="chico">${esc(t(p.estado))}</span>` : ''}</a></li>`).join('')}</ul>
+    <ul class="archivos">${sec.proyectos.map((p) => `<li><a href="${pre}${p.url}" title="${esc(p.resumen || '')}"><span class="ic">${iconoDe(p, pre)}</span><b>${esc(p.titulo)}</b>${p.estado ? `<span class="chico">${esc(rotulo(p.estado))}</span>` : ''}</a></li>`).join('')}</ul>
     <p class="estado-explorador">${sec.proyectos.length} ${t(sec.proyectos.length === 1 ? 'objeto' : 'objetos')}</p>
   </div>
 </section>`).join('\n')}

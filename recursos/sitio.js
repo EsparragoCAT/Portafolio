@@ -568,8 +568,8 @@
       if (!a) return decir(tx('buscar qué? por ejemplo: buscar neoforge', 'search what? for example: search neoforge'));
       const j = await cargarIndice(); const q = norm(a);
       const palabras = q.split(/\s+/).filter(Boolean);
-      const r = j.trabajos.filter((t) => { const h = norm(`${t.t} ${t.s} ${t.r} ${t.k} ${t.e}`); return palabras.every((w) => h.includes(w)); }).slice(0, 8);
-      decir(r.length ? r.map((t) => `<a href="${RAIZ}${t.u}">${t.s}/${t.t}</a> <span class="dato">${t.e || ''}</span>`).join('<br>') : tx(`nada con "${a.replace(/</g, '')}"`, `nothing for "${a.replace(/</g, '')}"`), r.length > 1);
+      const r = j.trabajos.filter((t) => { const h = norm(`${t.t} ${t.s} ${t.r} ${t.k} ${t.e} ${t.e === 'publicado' ? 'completado completed' : ''}`); return palabras.every((w) => h.includes(w)); }).slice(0, 8);
+      decir(r.length ? r.map((t) => `<a href="${RAIZ}${t.u}">${t.s}/${t.t}</a> <span class="dato">${t.e === 'publicado' ? tx('completado', 'completed') : (t.e || '')}</span>`).join('<br>') : tx(`nada con "${a.replace(/</g, '')}"`, `nothing for "${a.replace(/</g, '')}"`), r.length > 1);
     },
     ando: () => ir('progreso/'), progreso: () => ir('progreso/'), progress: () => ir('progreso/'), contacto: () => ir('contacto/'), mail: () => ir('contacto/'), talk: () => ir('contacto/'),
     play: () => { const b = $('[data-rep-play]'); if (!b) return decir('acá no hay música. Probá en el inicio'); b.click(); decir(b.getAttribute('aria-pressed') === 'true' ? 'sonando' : 'en pausa'); },
@@ -583,7 +583,7 @@
       const filas = [
         ['OS', 'CAT-OS v3.0'], ['Host', tx('Nave CAT-01', 'Ship CAT-01')], ['User', 'esparrago'],
         [tx('Rol', 'Role'), tx('Manager, Compositor y Diseñador', 'Manager, Composer & Designer')], [tx('Equipo', 'Team'), 'Elysis Creative'],
-        [tx('Lenguajes', 'Languages'), 'Java, Rust, TypeScript'], [tx('Trabajos', 'Works'), `${j.trabajos.length} (${pub} ${tx('publicados', 'released')})`],
+        [tx('Lenguajes', 'Languages'), 'Java, Rust, TypeScript'], [tx('Trabajos', 'Works'), `${j.trabajos.length} (${pub} ${tx('completados', 'completed')})`],
         [tx('Pantalla', 'Display'), (root.className.match(/crt-(\w+)/) || [, ''])[1].toUpperCase()],
       ];
       decir(filas.map(([k, v]) => `<span><span class="v">${k}</span>: ${v}</span>`).join(""), true);

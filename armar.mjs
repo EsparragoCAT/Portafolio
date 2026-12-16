@@ -31,7 +31,7 @@ const ESTADOS = {
   idea: { t: 'idea', orden: 0 },
   haciendo: { t: 'haciendo', orden: 1 },
   pausado: { t: 'pausado', orden: 2 },
-  publicado: { t: 'publicado', orden: 3 },
+  publicado: { t: 'completado', orden: 3 },
 };
 const VIDEO_MAX_MB = 25;
 const MODELO = new Set(['.cpmproject', '.bbmodel']);

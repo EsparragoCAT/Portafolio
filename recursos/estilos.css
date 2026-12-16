@@ -243,7 +243,8 @@ main{display:grid;gap:var(--g);outline:none}
 .proy-info .icono{width:56px;height:56px}
 .visor{display:grid;gap:8px}
 .visor-pant{background:#040704;display:grid;place-items:center;aspect-ratio:16/10;overflow:hidden}
-.visor-pant img,.visor-pant video{width:100%;height:100%;object-fit:contain}
+.visor-pant img,.visor-pant video{width:100%;height:100%;min-height:0;object-fit:contain;grid-area:1/1}
+.visor-pant{grid-template:100%/100%}
 .visor-pant img.px{width:auto;height:60%}
 .miniaturas{display:flex;gap:6px;overflow-x:auto}
 .miniaturas button{all:unset;cursor:pointer;flex:none;width:84px;aspect-ratio:16/10;background:var(--noche);opacity:.5;transition:opacity .3s var(--ease)}
