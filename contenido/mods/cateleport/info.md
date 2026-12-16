@@ -4,6 +4,7 @@ resumen: Teletransporte con animación de cine: cámara, disolución, partícula
 estado: pausado
 etiquetas: neoforge, eventos
 orden: 6
+oculto: si
 loader: NeoForge
 minecraft: 1.21.1
 version: 1.0.0
