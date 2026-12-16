@@ -460,7 +460,7 @@ function contacto(ctx) {
           <span><b>esparrago</b><small data-kim-escribe>${t('en línea')}</small></span>
           <button class="kim-reset" type="button" data-kim-reset>${t('Empezar de nuevo')}</button>
         </div>
-        <div class="chat kim-log" id="chat" data-endpoint="${esc(sitio.contacto_endpoint || '')}" data-email="${esc(sitio.contacto_email || '')}" aria-live="polite"></div>
+        <div class="chat kim-log" id="chat" data-endpoint="${esc(sitio.contacto_endpoint || '')}" data-email="${esc(sitio.contacto_email || '')}"${sitio.contacto_discord ? ` data-dc="${Buffer.from([...String(sitio.contacto_discord).trim()].reverse().join('')).toString('base64')}"` : ''} aria-live="polite"></div>
         <div class="chips kim-opciones" id="chat-chips" role="group" aria-label="${t('Respuestas')}"></div>
         <form class="chat-in kim-in" id="chat-in" autocomplete="off">
           <label class="sr" for="chat-txt">${t('Tu respuesta')}</label>

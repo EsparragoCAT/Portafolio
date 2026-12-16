@@ -227,7 +227,9 @@ function videosRef(datos) {
 /* ---------- leer contenido ---------- */
 function leerSitio() {
   const { datos, cuerpo } = leerMd(path.join(CONT, 'sitio.md'));
-  return { ...datos, bio: md(cuerpo) };
+  // privado.md no se sube: lo que no tiene que quedar a la vista en el repo (el webhook del chat)
+  const privado = existe(path.join(CONT, 'privado.md')) ? leerMd(path.join(CONT, 'privado.md')).datos : {};
+  return { ...datos, ...privado, bio: md(cuerpo) };
 }
 
 function leerProyecto(sec, dir, carpeta) {

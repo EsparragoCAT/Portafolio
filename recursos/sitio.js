@@ -610,7 +610,9 @@
   const chat = $('#chat');
   if (chat) {
     const form = $('#chat-in'), txt = $('#chat-txt'), chips = $('#chat-chips'), estado = $('[data-chat-estado]');
-    const destino = chat.dataset.endpoint, correo = chat.dataset.email;
+    // el webhook de Discord viene dado vuelta y en base64, para que no lo levanten los bots que leen el código
+    const discord = (() => { try { return chat.dataset.dc ? atob(chat.dataset.dc).split('').reverse().join('') : ''; } catch (e) { return ''; } })();
+    const destino = discord || chat.dataset.endpoint, correo = chat.dataset.email;
     const datos = {};
     const PASOS = [
       { k: 'nombre', p: tx('Hola, soy Esparrago. ¿Cómo te llamas?', "Hi, I'm Esparrago. What should I call you?"), ph: tx('tu nombre o alias', 'your name or nickname') },
@@ -656,7 +658,12 @@
       agregar('sistema', '', tx('— enviando —', '— sending —'));
       if (destino) {
         try {
-          const r = await fetch(destino, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ...datos, _subject: `Portafolio: ${datos.tipo} de ${datos.nombre}`, mensaje: resumen }) });
+          const cuerpo = discord ? {
+            username: 'CAT Messenger', allowed_mentions: { parse: [] },
+            embeds: [{ title: `${datos.tipo} · ${datos.nombre}`.slice(0, 250), description: String(datos.idea || '').slice(0, 4000), color: 0x0cee00, timestamp: new Date().toISOString(),
+              fields: [{ name: tx('Contacto', 'Contact'), value: String(datos.contacto || '-').slice(0, 1000), inline: true }, { name: 'Web', value: EN ? 'EN' : 'ES', inline: true }] }],
+          } : null;
+          const r = cuerpo ? await fetch(destino, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) }) : await fetch(destino, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ...datos, _subject: `Portafolio: ${datos.tipo} de ${datos.nombre}`, mensaje: resumen }) });
           if (!r.ok) throw 0;
           const j = await r.json().catch(() => ({}));
           if (j.success === false || j.success === 'false') throw 0;
