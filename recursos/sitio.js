@@ -392,13 +392,6 @@
   }, { rootMargin: '0px 0px -8% 0px' });
   if (obs && !reduce) $$('.rv').forEach((el) => obs.observe(el)); else $$('.rv').forEach((el) => el.classList.add('in'));
   // red de seguridad: si el navegador no avisa (pestaña en segundo plano, captura, lector), lo visible aparece igual
-  // carruseles de Progreso: las flechas corren una pantalla y se apagan en los bordes
-  $$('.carrusel-v').forEach((v) => {
-    const pista = $('.carrusel', v), bs = $$('.car-b', v);
-    const marcar = () => { const max = pista.scrollWidth - pista.clientWidth - 2; bs.forEach((b) => { b.disabled = b.dataset.dir < 0 ? pista.scrollLeft <= 2 : pista.scrollLeft >= max; }); };
-    bs.forEach((b) => b.addEventListener('click', () => pista.scrollBy({ left: b.dataset.dir * pista.clientWidth * 0.9 })));
-    pista.addEventListener('scroll', marcar, { passive: true }); addEventListener('resize', marcar); marcar();
-  });
   setTimeout(() => $$('.rv:not(.in)').forEach((el) => { const r = el.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) el.classList.add('in'); }), 1500);
 
   /* ---------- títulos: nunca se cortan; si una palabra no entra, se achica la letra ---------- */
@@ -564,12 +557,12 @@
   const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const COMANDOS = {
     help: () => decir(tx('ls · cd &lt;sección&gt; · buscar &lt;algo&gt; · neofetch · ando · contacto · play · crt off|scan|full · arriba · clear', 'ls · cd &lt;section&gt; · search &lt;something&gt; · neofetch · now · contact · play · crt off|scan|full · top · clear'), true),
-    ls: async () => { const j = await cargarIndice(); decir(j.secciones.map((s) => `<a href="${RAIZ}${s.slug}/">${s.slug}/</a>`).join('  ') + '  <a href="' + RAIZ + 'progreso/">en-que-ando/</a>  <a href="' + RAIZ + 'contacto/">contacto/</a>'); },
+    ls: async () => { const j = await cargarIndice(); decir(j.secciones.map((s) => `<a href="${RAIZ}${s.slug}/">${s.slug}/</a>`).join('  ') + '  <a href="' + RAIZ + 'contacto/">contacto/</a>'); },
     cd: async (a) => {
       if (!a || a === '~' || a === '/') return ir('');
       if (a === '..') return ir(location.pathname.split('/').filter(Boolean).length > 1 ? '../' : '');
       const j = await cargarIndice(); const s = j.secciones.find((x) => x.slug.startsWith(norm(a)));
-      if (s) ir(s.slug + '/'); else if (/^(contacto|ando|en-que-ando|progres)/.test(a)) ir(a.startsWith('cont') ? 'contacto/' : 'progreso/'); else SON.sonar('error'), decir(tx(`cd: ${a}: no existe. Probá ls`, `cd: ${a}: not found. Try ls`));
+      if (s) ir(s.slug + '/'); else if (/^contacto/.test(a)) ir('contacto/'); else SON.sonar('error'), decir(tx(`cd: ${a}: no existe. Probá ls`, `cd: ${a}: not found. Try ls`));
     },
     buscar: async (a) => {
       if (!a) return decir(tx('buscar qué? por ejemplo: buscar neoforge', 'search what? for example: search neoforge'));
@@ -578,7 +571,7 @@
       const r = j.trabajos.filter((t) => { const h = norm(`${t.t} ${t.s} ${t.r} ${t.k} ${t.e} ${t.e === 'publicado' ? 'completado completed' : ''}`); return palabras.every((w) => h.includes(w)); }).slice(0, 8);
       decir(r.length ? r.map((t) => `<a href="${RAIZ}${t.u}">${t.s}/${t.t}</a> <span class="dato">${t.e === 'publicado' ? tx('completado', 'completed') : (t.e || '')}</span>`).join('<br>') : tx(`nada con "${a.replace(/</g, '')}"`, `nothing for "${a.replace(/</g, '')}"`), r.length > 1);
     },
-    ando: () => ir('progreso/'), progreso: () => ir('progreso/'), progress: () => ir('progreso/'), contacto: () => ir('contacto/'), mail: () => ir('contacto/'), talk: () => ir('contacto/'),
+    contacto: () => ir('contacto/'), mail: () => ir('contacto/'), talk: () => ir('contacto/'),
     play: () => { const b = $('[data-rep-play]'); if (!b) return decir('acá no hay música. Probá en el inicio'); b.click(); decir(b.getAttribute('aria-pressed') === 'true' ? 'sonando' : 'en pausa'); },
     crt: (a) => { const m = ['off', 'scan', 'full'].includes(a) ? a : 'full'; $(`.selector button[data-m="${m}"]`).click(); decir(tx('modo ', 'mode ') + m.toUpperCase()); },
     arriba: () => { scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); decir(''); },
