@@ -76,18 +76,138 @@ if(document.documentElement.classList.contains('lente-on'))try{catMapa(innerWidt
   <div class="barra"><span class="barra-t">Progreso</span><span class="barra-d"><span class="cod" aria-hidden="true">cat://tablero</span></span><span class="vbtn" aria-hidden="true"><i></i><i></i><i></i></span></div>
   <div class="cuerpo"><header class="cab rv"><h1 class="titulo-pag">Progreso</h1></header></div>
 </section>
-<div class="tablero"><section class="ventana rv">
-      <div class="barra"><span class="barra-t"><span class="estado e-haciendo">haciendo</span></span><span class="barra-d"><span class="chico">11</span></span><span class="vbtn" aria-hidden="true"><i></i><i></i><i></i></span></div>
-      <div class="cuerpo"><ul class="filas"><li class="rv"><a href="../mods/copycat/"><span class="ic"><img class="px" src="../../media/mods/copycat/icono.webp" alt="" loading="lazy"></span><b>CopyCAT</b><span class="chico">mods · NeoForge · 1.21.1 · v1.1.1</span></a></li><li class="rv"><a href="../mods/catstage/"><span class="ic"><img class="px" src="../../media/mods/catstage/icono.webp" alt="" loading="lazy"></span><b>CATStage</b><span class="chico">mods · NeoForge · 1.21.11 · v0.4.0</span></a></li><li class="rv"><a href="../mods/showcat/"><span class="ic"><img class="px" src="../../media/mods/showcat/icono.webp" alt="" loading="lazy"></span><b>ShowCAT</b><span class="chico">mods · NeoForge · 1.21.11 · v0.4.2</span></a></li><li class="rv"><a href="../mods/catquests/"><span class="ic"><img class="px" src="../../media/mods/catquests/icono.webp" alt="" loading="lazy"></span><b>CATQuests</b><span class="chico">mods · NeoForge · 1.21.1 · v0.1.0</span></a></li><li class="rv"><a href="../mods/elysiscore/"><span class="ic"><img class="px" src="../../media/mods/elysiscore/icono.webp" alt="" loading="lazy"></span><b>ElysisCore</b><span class="chico">mods · NeoForge · 1.21.1 · v0.5.0</span></a></li><li class="rv"><a href="../mods/elysiscarga/"><span class="ic"><img class="px" src="../../media/mods/elysiscarga/icono.webp" alt="" loading="lazy"></span><b>ElysisCarga</b><span class="chico">mods · NeoForge · 1.21.1 · v0.1.0</span></a></li><li class="rv"><a href="../mods/catclaims/"><span class="ic"><img class="px" src="../../media/mods/catclaims/icono.webp" alt="" loading="lazy"></span><b>CATClaims</b><span class="chico">mods · NeoForge · 1.21.1 · v0.1.0</span></a></li><li class="rv"><a href="../mods/catroulette/"><span class="ic"><img class="px" src="../../media/mods/catroulette/icono.webp" alt="" loading="lazy"></span><b>CATRoulette</b><span class="chico">mods · NeoForge · 1.21.1 · v0.1.0</span></a></li><li class="rv"><a href="../mods/elysiscosmetics/"><span class="ic"><img class="px" src="../../media/mods/elysiscosmetics/icono.webp" alt="" loading="lazy"></span><b>ElysisCosmetics</b><span class="chico">mods · NeoForge · 1.21.1 · v0.1.0</span></a></li><li class="rv"><a href="../proyectos/catdesigns/"><span class="ic"><img src="../../media/proyectos/catdesigns/interfaz.webp" alt="" loading="lazy" class=""></span><b>CATDesigns</b><span class="chico">proyectos</span></a></li><li class="rv"><a href="../proyectos/catstudio/"><span class="ic"><img src="../../media/proyectos/catstudio/interfaz.webp" alt="" loading="lazy" class=""></span><b>CATStudio</b><span class="chico">proyectos</span></a></li></ul></div>
-    </section><section class="ventana rv">
+<div class="tablero"><section class="ventana rv carrusel-v">
+      <div class="barra"><span class="barra-t"><span class="estado e-haciendo">haciendo</span></span><span class="barra-d"><span class="chico">11</span><button type="button" class="car-b" data-dir="-1" aria-label="Anterior">‹</button><button type="button" class="car-b" data-dir="1" aria-label="Siguiente">›</button></span><span class="vbtn" aria-hidden="true"><i></i><i></i><i></i></span></div>
+      <div class="cuerpo"><div class="carrusel" tabindex="0" aria-label="haciendo"><a class="card rv" href="../mods/copycat/" data-estado="haciendo" data-tags="neoforge|cosmeticos">
+  <span class="m"><img src="../../media/mods/copycat/icono.webp" alt="CopyCAT" loading="lazy" class="px" width="256" height="256"></span>
+  <span class="t"><b>CopyCAT</b><span class="estado e-haciendo">haciendo</span></span>
+  <span class="r">Cambio de skin y cosméticos sin salir del juego. Client-Side &amp; Server - Side</span>
+</a><a class="card rv" href="../mods/catstage/" data-estado="haciendo" data-tags="neoforge|eventos|musica">
+  <span class="m"><img src="../../media/mods/catstage/icono.webp" alt="CATStage" loading="lazy" class="px" width="256" height="256"></span>
+  <span class="t"><b>CATStage</b><span class="estado e-haciendo">haciendo</span></span>
+  <span class="r">Director de conciertos: artistas con skin y baile, y una timeline sincronizada con el audio.</span>
+</a><a class="card rv" href="../mods/showcat/" data-estado="haciendo" data-tags="neoforge|eventos">
+  <span class="m"><img src="../../media/mods/showcat/icono.webp" alt="ShowCAT" loading="lazy" class="px" width="256" height="256"></span>
+  <span class="t"><b>ShowCAT</b><span class="estado e-haciendo">haciendo</span></span>
+  <span class="r">El evento transmitido como si fuera TV: cámaras, sala de control y entrevistas con micrófono.</span>
+</a><a class="card rv" href="../mods/catquests/" data-estado="haciendo" data-tags="neoforge|rol">
+  <span class="m"><img src="../../media/mods/catquests/icono.webp" alt="CATQuests" loading="lazy" class="px" width="256" height="256"></span>
+  <span class="t"><b>CATQuests</b><span class="estado e-haciendo">haciendo</span></span>
+  <span class="r">Misiones por grupos: cada grupo es una portada y adentro está su lista de misiones.</span>
+</a><a class="card rv" href="../mods/elysiscore/" data-estado="haciendo" data-tags="neoforge|eventos">
+  <span class="m"><img src="../../media/mods/elysiscore/icono.webp" alt="ElysisCore" loading="lazy" class="px" width="256" height="256"></span>
+  <span class="t"><b>ElysisCore</b><span class="estado e-haciendo">haciendo</span></span>
+  <span class="r">El kit común de los mods de evento de Elysis.</span>
+</a><a class="card rv" href="../mods/elysiscarga/" data-estado="haciendo" data-tags="neoforge|interfaz">
+  <span class="m"><img src="../../media/mods/elysiscarga/icono.webp" alt="ElysisCarga" loading="lazy" class="px" width="256" height="256"></span>
+  <span class="t"><b>ElysisCarga</b><span class="estado e-haciendo">haciendo</span></span>
+  <span class="r">Pantalla de carga y entrada al mundo personalizado. Client-Side</span>
+</a><a class="card rv" href="../mods/catclaims/" data-estado="haciendo" data-tags="neoforge|servidor">
+  <span class="m"><img src="../../media/mods/catclaims/icono.webp" alt="CATClaims" loading="lazy" class="px" width="256" height="256"></span>
+  <span class="t"><b>CATClaims</b><span class="estado e-haciendo">haciendo</span></span>
+  <span class="r">Claims con un bloque ancla que protege la zona</span>
+</a><a class="card rv" href="../mods/catroulette/" data-estado="haciendo" data-tags="neoforge|servidor">
+  <span class="m"><img src="../../media/mods/catroulette/icono.webp" alt="CATRoulette" loading="lazy" class="px" width="256" height="256"></span>
+  <span class="t"><b>CATRoulette</b><span class="estado e-haciendo">haciendo</span></span>
+  <span class="r">Ruleta de premios configurable desde el juego</span>
+</a><a class="card rv" href="../mods/elysiscosmetics/" data-estado="haciendo" data-tags="neoforge|cosmeticos">
+  <span class="m"><img src="../../media/mods/elysiscosmetics/icono.webp" alt="ElysisCosmetics" loading="lazy" class="px" width="256" height="256"></span>
+  <span class="t"><b>ElysisCosmetics</b><span class="estado e-haciendo">haciendo</span></span>
+  <span class="r">Cosméticos y coleccionables de los miembros de Elysis</span>
+</a><a class="card rv" href="../proyectos/catdesigns/" data-estado="haciendo" data-tags="escritorio|diseño">
+  <span class="m"><img src="../../media/proyectos/catdesigns/interfaz.webp" alt="CATDesigns" loading="lazy" class="" width="1440" height="900"></span>
+  <span class="t"><b>CATDesigns</b><span class="estado e-haciendo">haciendo</span></span>
+  <span class="r">Una ventana con todas mis herramientas de diseño en HTML.</span>
+</a><a class="card rv" href="../proyectos/catstudio/" data-estado="haciendo" data-tags="musica|escritorio">
+  <span class="m"><img src="../../media/proyectos/catstudio/interfaz.webp" alt="CATStudio" loading="lazy" class="" width="1440" height="900"></span>
+  <span class="t"><b>CATStudio</b><span class="estado e-haciendo">haciendo</span></span>
+  <span class="r">Una herramienta privada, funciones especializadas similares a Reaper o Flstudio pero usando algoritmos.</span>
+</a></div></div>
+    </section><section class="ventana rv carrusel-v">
       <div class="barra"><span class="barra-t"><span class="estado e-idea">idea</span></span><span class="barra-d"><span class="chico">1</span></span><span class="vbtn" aria-hidden="true"><i></i><i></i><i></i></span></div>
-      <div class="cuerpo"><ul class="filas"><li class="rv"><a href="../mods/catguns/"><span class="ic"><span class="gato" aria-hidden="true"></span></span><b>CATGuns</b><span class="chico">mods · NeoForge · 1.21.1 · v0.1.0</span></a></li></ul></div>
-    </section><section class="ventana rv">
-      <div class="barra"><span class="barra-t"><span class="estado e-pausado">pausado</span></span><span class="barra-d"><span class="chico">3</span></span><span class="vbtn" aria-hidden="true"><i></i><i></i><i></i></span></div>
-      <div class="cuerpo"><ul class="filas"><li class="rv"><a href="../mods/catlendar/"><span class="ic"><img class="px" src="../../media/mods/catlendar/icono.webp" alt="" loading="lazy"></span><b>CATlendar</b><span class="chico">mods · Fabric + NeoForge · 1.21.1 · v1.0.0</span></a></li><li class="rv"><a href="../mods/cateleport/"><span class="ic"><img class="px" src="../../media/mods/cateleport/icono.webp" alt="" loading="lazy"></span><b>CATeleport</b><span class="chico">mods · NeoForge · 1.21.1 · v1.0.0</span></a></li><li class="rv"><a href="../mods/catmorph/"><span class="ic"><span class="gato" aria-hidden="true"></span></span><b>CATMorph</b><span class="chico">mods · NeoForge · 1.21.1 · v0.1.0</span></a></li></ul></div>
-    </section><section class="ventana rv">
-      <div class="barra"><span class="barra-t"><span class="estado e-publicado">completado</span></span><span class="barra-d"><span class="chico">15</span></span><span class="vbtn" aria-hidden="true"><i></i><i></i><i></i></span></div>
-      <div class="cuerpo"><ul class="filas"><li class="rv"><a href="../mods/catbox/"><span class="ic"><img class="px" src="../../media/mods/catbox/icono.webp" alt="" loading="lazy"></span><b>CATBox</b><span class="chico">mods · NeoForge · 1.21.1</span></a></li><li class="rv"><a href="../mods/retrocat/"><span class="ic"><span class="gato" aria-hidden="true"></span></span><b>RetroCAT</b><span class="chico">mods · NeoForge · 1.21.1 · v0.1.0</span></a></li><li class="rv"><a href="../mods/elysis-hammers/"><span class="ic"><img class="px" src="../../media/mods/elysis-hammers/icono.webp" alt="" loading="lazy"></span><b>Elysis Hammers</b><span class="chico">mods · NeoForge · 1.21.1 · v2.0.0</span></a></li><li class="rv"><a href="../mods/crowncarga/"><span class="ic"><img src="../../media/mods/crowncarga/monocromo-poster.webp" alt="" loading="lazy" class=""></span><b>CrownCarga</b><span class="chico">mods · Fabric · 26.2</span></a></li><li class="rv"><a href="../eventos/pillar-pummel-reloaded/"><span class="ic"><img class="px" src="../../media/eventos/pillar-pummel-reloaded/icono.webp" alt="" loading="lazy"></span><b>Pillar Pummel Reloaded</b><span class="chico">eventos · NeoForge · 1.21.1 · v0.1.0</span></a></li><li class="rv"><a href="../eventos/vtoom/"><span class="ic"><img class="px" src="../../media/eventos/vtoom/icono.webp" alt="" loading="lazy"></span><b>VTOOM</b><span class="chico">eventos · NeoForge · 1.21.1</span></a></li><li class="rv"><a href="../modelos/sparrag/"><span class="ic"><img src="../../media/modelos/sparrag/portada.webp" alt="" loading="lazy" class=""></span><b>Sparrag</b><span class="chico">modelos</span></a></li><li class="rv"><a href="../modelos/hoshi-esparrago/"><span class="ic"><img src="../../media/modelos/hoshi-esparrago/portada.webp" alt="" loading="lazy" class=""></span><b>Hoshi Espárrago</b><span class="chico">modelos</span></a></li><li class="rv"><a href="../builds/lobby-nostalgico/"><span class="ic"><img src="../../media/builds/lobby-nostalgico/plaza.webp" alt="" loading="lazy" class=""></span><b>Lobby nostálgico</b><span class="chico">builds · 1.21.11</span></a></li><li class="rv"><a href="../builds/gulags/"><span class="ic"><img src="../../media/builds/gulags/desierto.webp" alt="" loading="lazy" class=""></span><b>Gulags</b><span class="chico">builds</span></a></li><li class="rv"><a href="../builds/hg-hexagono/"><span class="ic"><img src="../../media/builds/hg-hexagono/mapa.webp" alt="" loading="lazy" class=""></span><b>HG Hexágono</b><span class="chico">builds</span></a></li><li class="rv"><a href="../musica/project-firefly/"><span class="ic"><img class="px" src="../../media/musica/project-firefly/icono.webp" alt="" loading="lazy"></span><b>Project: Firefly</b><span class="chico">musica</span></a></li><li class="rv"><a href="../musica/pillar-pummel-ost/"><span class="ic"><img class="px" src="../../media/musica/pillar-pummel-ost/icono.webp" alt="" loading="lazy"></span><b>Sunset Arena OST</b><span class="chico">musica</span></a></li><li class="rv"><a href="../proyectos/vtuber-album/"><span class="ic"><img src="../../media/proyectos/vtuber-album/inicio.webp" alt="" loading="lazy" class=""></span><b>VTuber Album</b><span class="chico">proyectos</span></a></li><li class="rv"><a href="../proyectos/elysis-rediseno/"><span class="ic"><img src="../../media/proyectos/elysis-rediseno/inicio.webp" alt="" loading="lazy" class=""></span><b>Elysis Creative: web y client</b><span class="chico">proyectos</span></a></li></ul></div>
+      <div class="cuerpo"><div class="carrusel" tabindex="0" aria-label="idea"><a class="card rv" href="../mods/catguns/" data-estado="idea" data-tags="neoforge|eventos">
+  <span class="m"><span class="gato" aria-hidden="true"></span></span>
+  <span class="t"><b>CATGuns</b><span class="estado e-idea">idea</span></span>
+  <span class="r">Armas de fuego por packs para los mods de evento.</span>
+</a></div></div>
+    </section><section class="ventana rv carrusel-v">
+      <div class="barra"><span class="barra-t"><span class="estado e-pausado">pausado</span></span><span class="barra-d"><span class="chico">3</span><button type="button" class="car-b" data-dir="-1" aria-label="Anterior">‹</button><button type="button" class="car-b" data-dir="1" aria-label="Siguiente">›</button></span><span class="vbtn" aria-hidden="true"><i></i><i></i><i></i></span></div>
+      <div class="cuerpo"><div class="carrusel" tabindex="0" aria-label="pausado"><a class="card rv" href="../mods/catlendar/" data-estado="pausado" data-tags="fabric|neoforge|rol">
+  <span class="m"><img src="../../media/mods/catlendar/icono.webp" alt="CATlendar" loading="lazy" class="px" width="256" height="256"></span>
+  <span class="t"><b>CATlendar</b><span class="estado e-pausado">pausado</span></span>
+  <span class="r">Calendarios personalizables para servidores y series de rol.</span>
+</a><a class="card rv" href="../mods/cateleport/" data-estado="pausado" data-tags="neoforge|eventos">
+  <span class="m"><img src="../../media/mods/cateleport/icono.webp" alt="CATeleport" loading="lazy" class="px" width="256" height="256"></span>
+  <span class="t"><b>CATeleport</b><span class="estado e-pausado">pausado</span></span>
+  <span class="r">Teletransporte con animación de cine: cámara, disolución, partículas y sonido. Funciona también con el /tp de vanilla.</span>
+</a><a class="card rv" href="../mods/catmorph/" data-estado="pausado" data-tags="neoforge|eventos">
+  <span class="m"><span class="gato" aria-hidden="true"></span></span>
+  <span class="t"><b>CATMorph</b><span class="estado e-pausado">pausado</span></span>
+  <span class="r">Transforma a un jugador en un personaje con cuerpo propio: modelo, caras, gestos y voz.</span>
+</a></div></div>
+    </section><section class="ventana rv carrusel-v">
+      <div class="barra"><span class="barra-t"><span class="estado e-publicado">completado</span></span><span class="barra-d"><span class="chico">15</span><button type="button" class="car-b" data-dir="-1" aria-label="Anterior">‹</button><button type="button" class="car-b" data-dir="1" aria-label="Siguiente">›</button></span><span class="vbtn" aria-hidden="true"><i></i><i></i><i></i></span></div>
+      <div class="cuerpo"><div class="carrusel" tabindex="0" aria-label="completado"><a class="card rv" href="../mods/catbox/" data-estado="publicado" data-tags="neoforge|mapas">
+  <span class="m"><img src="../../media/mods/catbox/icono.webp" alt="CATBox" loading="lazy" class="px" width="256" height="256"></span>
+  <span class="t"><b>CATBox</b><span class="estado e-publicado">completado</span></span>
+  <span class="r">Cuadros de diálogo retro para mapas, eventos y series.</span>
+</a><a class="card rv" href="../mods/retrocat/" data-estado="publicado" data-tags="neoforge|interfaz">
+  <span class="m"><span class="gato" aria-hidden="true"></span></span>
+  <span class="t"><b>RetroCAT</b><span class="estado e-publicado">completado</span></span>
+  <span class="r">Cielo de 16 bits en pixel art y pantalla CRT. Client-Side</span>
+</a><a class="card rv" href="../mods/elysis-hammers/" data-estado="publicado" data-tags="neoforge|herramientas">
+  <span class="m"><img src="../../media/mods/elysis-hammers/logo.webp" alt="Elysis Hammers" loading="lazy" class="" width="800" height="800"></span>
+  <span class="t"><b>Elysis Hammers</b><span class="estado e-publicado">completado</span></span>
+  <span class="r">Martillos de minería en área y martillos de guerra</span>
+</a><a class="card rv" href="../mods/crowncarga/" data-estado="publicado" data-tags="fabric|interfaz">
+  <span class="m"><video data-auto muted loop playsinline preload="none" poster="../../media/mods/crowncarga/loop-poster.webp" src="../../media/mods/crowncarga/loop.mp4" aria-label="CrownCarga"></video></span>
+  <span class="t"><b>CrownCarga</b><span class="estado e-publicado">completado</span></span>
+  <span class="r">Pantalla de carga y entrada al mundo para CrownStudio</span>
+</a><a class="card rv" href="../eventos/pillar-pummel-reloaded/" data-estado="publicado" data-tags="neoforge|eventos">
+  <span class="m"><img src="../../media/eventos/pillar-pummel-reloaded/sunset-arena.webp" alt="Pillar Pummel Reloaded" loading="lazy" class="" width="1400" height="784"></span>
+  <span class="t"><b>Pillar Pummel Reloaded</b><span class="estado e-publicado">completado</span></span>
+  <span class="r">Modalidad original de Yeggs Studio. Rehecho como motor con equipos, arenas y modos customizables.</span>
+</a><a class="card rv" href="../eventos/vtoom/" data-estado="publicado" data-tags="neoforge|battle-royale">
+  <span class="m"><img src="../../media/eventos/vtoom/icono.webp" alt="VTOOM" loading="lazy" class="px" width="256" height="256"></span>
+  <span class="t"><b>VTOOM</b><span class="estado e-publicado">completado</span></span>
+  <span class="r">Battle royale basado en BTOOOM para un evento.</span>
+</a><a class="card rv" href="../modelos/sparrag/" data-estado="publicado" data-tags="personaje">
+  <span class="m"><img src="../../media/modelos/sparrag/portada.webp" alt="Sparrag" loading="lazy" class="" width="960" height="600"></span>
+  <span class="t"><b>Sparrag</b><span class="estado e-publicado">completado</span></span>
+  <span class="r">Mi sona, hecho para uso personal. Figura/ CPM / CatMorph</span>
+</a><a class="card rv" href="../modelos/hoshi-esparrago/" data-estado="publicado" data-tags="personaje|cpm">
+  <span class="m"><img src="../../media/modelos/hoshi-esparrago/portada.webp" alt="Hoshi Espárrago" loading="lazy" class="" width="800" height="500"></span>
+  <span class="t"><b>Hoshi Espárrago</b><span class="estado e-publicado">completado</span></span>
+  <span class="r">Mi versión hoshi. Hecho para uso personal. Figura/ CPM / CatMorph</span>
+</a><a class="card rv" href="../builds/lobby-nostalgico/" data-estado="publicado" data-tags="lobby|medieval">
+  <span class="m"><img src="../../media/builds/lobby-nostalgico/plaza.webp" alt="Lobby nostálgico" loading="lazy" class="" width="1280" height="720"></span>
+  <span class="t"><b>Lobby nostálgico</b><span class="estado e-publicado">completado</span></span>
+  <span class="r">Lobby medieval amurallado con estilo de server viejo</span>
+</a><a class="card rv" href="../builds/gulags/" data-estado="publicado" data-tags="arena|pvp">
+  <span class="m"><img src="../../media/builds/gulags/desierto.webp" alt="Gulags" loading="lazy" class="" width="1280" height="720"></span>
+  <span class="t"><b>Gulags</b><span class="estado e-publicado">completado</span></span>
+  <span class="r">Arenas 1v1 con cinco temas</span>
+</a><a class="card rv" href="../builds/hg-hexagono/" data-estado="publicado" data-tags="juegos del hambre|mapa">
+  <span class="m"><img src="../../media/builds/hg-hexagono/mapa.webp" alt="HG Hexágono" loading="lazy" class="" width="3504" height="2190"></span>
+  <span class="t"><b>HG Hexágono</b><span class="estado e-publicado">completado</span></span>
+  <span class="r">Compilación de 6 mapas clásicos de juegos del hambre</span>
+</a><a class="card rv" href="../musica/project-firefly/" data-estado="publicado" data-tags="ost|capas">
+  <span class="m"><img src="../../media/musica/project-firefly/icono.webp" alt="Project: Firefly" loading="lazy" class="px" width="256" height="256"></span>
+  <span class="t"><b>Project: Firefly</b><span class="estado e-publicado">completado</span></span>
+  <span class="r">Ocho temas en tres capas: base, ritmo y melodía. Un mod sube o baja cada capa según lo que pasa en la partida.</span>
+</a><a class="card rv" href="../musica/pillar-pummel-ost/" data-estado="publicado" data-tags="ost|vaporwave">
+  <span class="m"><img src="../../media/musica/pillar-pummel-ost/icono.webp" alt="Sunset Arena OST" loading="lazy" class="px" width="256" height="256"></span>
+  <span class="t"><b>Sunset Arena OST</b><span class="estado e-publicado">completado</span></span>
+  <span class="r">Tres temas vaporwave hechos en CATStudio: lobby, partida y último minuto.</span>
+</a><a class="card rv" href="../proyectos/vtuber-album/" data-estado="publicado" data-tags="web|juego">
+  <span class="m"><img src="../../media/proyectos/vtuber-album/inicio.webp" alt="VTuber Album" loading="lazy" class="" width="1440" height="900"></span>
+  <span class="t"><b>VTuber Album</b><span class="estado e-publicado">completado</span></span>
+  <span class="r">Álbum de cromos de VTubers donde abrís sobres y lo completás</span>
+</a><a class="card rv" href="../proyectos/elysis-rediseno/" data-estado="publicado" data-tags="web|interfaz">
+  <span class="m"><img src="../../media/proyectos/elysis-rediseno/inicio.webp" alt="Web y client de Elysis" loading="lazy" class="" width="1440" height="900"></span>
+  <span class="t"><b>Web y client de Elysis</b><span class="estado e-publicado">completado</span></span>
+  <span class="r">Rediseño de la web y del launcher de Elysis</span>
+</a></div></div>
     </section></div>
 
   </main>

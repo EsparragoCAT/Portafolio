@@ -1,1 +1,1 @@
-Price, colors, odds and prizes are set from a staff screen. Animation, sounds and announcements by rarity.
+Staff picks the price, colors, odds and prizes

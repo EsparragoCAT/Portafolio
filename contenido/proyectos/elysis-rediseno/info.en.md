@@ -1,1 +1,1 @@
-Design only: home, team, events and the Elysis Client interface.
+Only the design of the website and the Elysis Client interface

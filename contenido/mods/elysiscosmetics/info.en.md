@@ -1,1 +1,1 @@
-Plushies, statues and cards generated from each member's skin. Works with CopyCAT.
+Plushies, statues and cards made from each member skin

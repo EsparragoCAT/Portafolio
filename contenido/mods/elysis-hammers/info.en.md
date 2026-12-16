@@ -1,1 +1,1 @@
-A from-scratch rewrite of Crysis Hammers: same gameplay, new code.
+From scratch rewrite of Crysis Hammers

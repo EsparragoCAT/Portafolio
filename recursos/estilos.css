@@ -255,7 +255,19 @@ main{display:grid;gap:var(--g);outline:none}
 .pasos{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 
 /* ---------- tablero ---------- */
-.tablero{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--g);align-items:start}
+.tablero{display:grid;gap:var(--g)}
+.carrusel{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(150px,13%,180px);gap:var(--g);overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--bosque) transparent;padding-bottom:8px}
+.carrusel>*{scroll-snap-align:start}
+.carrusel .card .m{aspect-ratio:16/9}
+.carrusel .card .t{padding:8px 10px 10px}
+.carrusel .card .t b{font-size:13px}
+.carrusel .card .r,.carrusel .card .t .estado{display:none}
+.carrusel-v .cuerpo{padding-top:10px;padding-bottom:10px}
+.carrusel:focus-visible{outline:2px solid var(--verde);outline-offset:4px}
+.car-b{all:unset;cursor:pointer;width:28px;height:24px;display:inline-grid;place-items:center;margin-left:6px;background:var(--noche);color:var(--hueso);font-size:18px;line-height:1;transition:background-color .25s var(--ease),color .25s var(--ease),transform .25s var(--ease)}
+.car-b:hover,.car-b:focus-visible{background:var(--verde);color:var(--noche)}
+.car-b:active{transform:scale(.92)}
+.car-b[disabled]{opacity:.3;pointer-events:none}
 .tablero .barra-t::before{display:none}
 .tablero .filas a{grid-template-columns:auto 1fr;padding:10px}
 .tablero .filas .chico{grid-column:2;text-align:left;margin-top:-4px}
@@ -365,7 +377,6 @@ main{display:grid;gap:var(--g);outline:none}
 
 /* ---------- tablet y celular ---------- */
 @media (max-width:1100px){
-  .tablero{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:860px){
   .par,.proy,.chat-grid{grid-template-columns:minmax(0,1fr)}
@@ -387,7 +398,7 @@ main{display:grid;gap:var(--g);outline:none}
   .menu nav a:first-child{padding-left:0}
   .menu nav a[aria-current=page]:first-child{padding-left:11px}
   .menu nav a{white-space:nowrap}
-  .tablero{grid-template-columns:1fr}
+  .carrusel{grid-auto-columns:42%}
   .filtros{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   .filtros button{white-space:nowrap}
   .tabla thead{display:none}

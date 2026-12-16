@@ -392,6 +392,13 @@
   }, { rootMargin: '0px 0px -8% 0px' });
   if (obs && !reduce) $$('.rv').forEach((el) => obs.observe(el)); else $$('.rv').forEach((el) => el.classList.add('in'));
   // red de seguridad: si el navegador no avisa (pestaña en segundo plano, captura, lector), lo visible aparece igual
+  // carruseles de Progreso: las flechas corren una pantalla y se apagan en los bordes
+  $$('.carrusel-v').forEach((v) => {
+    const pista = $('.carrusel', v), bs = $$('.car-b', v);
+    const marcar = () => { const max = pista.scrollWidth - pista.clientWidth - 2; bs.forEach((b) => { b.disabled = b.dataset.dir < 0 ? pista.scrollLeft <= 2 : pista.scrollLeft >= max; }); };
+    bs.forEach((b) => b.addEventListener('click', () => pista.scrollBy({ left: b.dataset.dir * pista.clientWidth * 0.9 })));
+    pista.addEventListener('scroll', marcar, { passive: true }); addEventListener('resize', marcar); marcar();
+  });
   setTimeout(() => $$('.rv:not(.in)').forEach((el) => { const r = el.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) el.classList.add('in'); }), 1500);
 
   /* ---------- títulos: nunca se cortan; si una palabra no entra, se achica la letra ---------- */

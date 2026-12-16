@@ -418,9 +418,11 @@ function enQueAndo(ctx) {
   const { todos } = ctx;
   const cols = ORDEN_ESTADOS.map((e) => {
     const ps = todos.filter((p) => p.estado === e);
-    return `<section class="ventana rv">
-      ${barra(estadoChip(e), `<span class="chico">${ps.length}</span>`)}
-      <div class="cuerpo">${ps.length ? filas(ps, pre, { seccion: true }) : `<p class="chico">${t('nada')}</p>`}</div>
+    if (!ps.length) return '';
+    const flechas = ps.length > 1 ? `<button type="button" class="car-b" data-dir="-1" aria-label="${L === 'en' ? 'Previous' : 'Anterior'}">‹</button><button type="button" class="car-b" data-dir="1" aria-label="${L === 'en' ? 'Next' : 'Siguiente'}">›</button>` : '';
+    return `<section class="ventana rv carrusel-v">
+      ${barra(estadoChip(e), `<span class="chico">${ps.length}</span>${flechas}`)}
+      <div class="cuerpo"><div class="carrusel" tabindex="0" aria-label="${esc(rotulo(e))}">${ps.map((p) => tarjeta(p, pre)).join('')}</div></div>
     </section>`;
   }).join('');
   const sin = todos.filter((p) => !p.estado);

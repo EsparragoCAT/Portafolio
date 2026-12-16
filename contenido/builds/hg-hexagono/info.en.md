@@ -1,4 +1,4 @@
-Compilation of 6 classic hunger games maps, joined in a hexagon with an arena in the middle.
+The maps joined in a hexagon with an arena in the middle
 
 - Survival Games 2
 - Survival Games 4
@@ -6,4 +6,4 @@ Compilation of 6 classic hunger games maps, joined in a hexagon with an arena in
 - Teweran 2
 - Breeze 2
 - 75th
-- The 10th's arena (middle)
+- The 10th arena

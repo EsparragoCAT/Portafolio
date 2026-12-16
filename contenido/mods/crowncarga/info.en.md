@@ -1,1 +1,1 @@
-Client only. Three styles: monochrome, fade and color.
+Client only with monochrome, fade or color style
