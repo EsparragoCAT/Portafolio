@@ -623,10 +623,10 @@
     let paso = 0;
     const cabEstado = $('[data-kim-escribe]');
     // la charla sobrevive si te vas a otra página y volvés
-    const guardarChat = () => { try { sessionStorage.setItem('kim2', JSON.stringify({ paso, datos, log: chat.innerHTML, op: chips.innerHTML })); } catch (e) {} };
+    const guardarChat = () => { try { sessionStorage.setItem('kim2-' + (EN ? 'en' : 'es'), JSON.stringify({ paso, datos, log: chat.innerHTML, op: chips.innerHTML })); } catch (e) {} };
     const recuperarChat = () => {
       try {
-        const g = JSON.parse(sessionStorage.getItem('kim2') || 'null'); if (!g || !g.log) return false;
+        const g = JSON.parse(sessionStorage.getItem('kim2-' + (EN ? 'en' : 'es')) || 'null'); if (!g || !g.log) return false;
         paso = g.paso; Object.assign(datos, g.datos); chat.innerHTML = g.log; chips.innerHTML = g.op || '';
         chat.querySelectorAll('.escribe').forEach((x) => x.remove()); chat.scrollTop = chat.scrollHeight;
         if (paso < PASOS.length) txt.placeholder = PASOS[paso].ph; else form.hidden = !chips.innerHTML;
@@ -659,7 +659,9 @@
       if (destino) {
         try {
           const cuerpo = discord ? {
-            username: 'CAT Messenger', allowed_mentions: { parse: [] },
+            username: 'CAT Messenger',
+            // etiqueta solo a quien figura en contacto_discord_usuario, nunca a @everyone
+            ...(/^\d{15,22}$/.test(chat.dataset.dcu || '') ? { content: `<@${chat.dataset.dcu}>`, allowed_mentions: { users: [chat.dataset.dcu] } } : { allowed_mentions: { parse: [] } }),
             embeds: [{ title: `${datos.tipo} · ${datos.nombre}`.slice(0, 250), description: String(datos.idea || '').slice(0, 4000), color: 0x0cee00, timestamp: new Date().toISOString(),
               fields: [{ name: tx('Contacto', 'Contact'), value: String(datos.contacto || '-').slice(0, 1000), inline: true }, { name: 'Web', value: EN ? 'EN' : 'ES', inline: true }] }],
           } : null;
