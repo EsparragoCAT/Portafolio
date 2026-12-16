@@ -612,7 +612,8 @@ body{overflow-x:clip}
 
 /* fondo de escritorio: el gato grande, apenas marcado; se ve al minimizar todas las ventanas */
 @media (min-width:1024px) and (min-height:560px){
-  .pc .ventanas::before{content:'';grid-row:1;grid-column:1;place-self:center;width:min(240px,30%);aspect-ratio:839/900;background:var(--bosque);-webkit-mask:url(../assets/img/cat-mask.png) center/contain no-repeat;mask:url(../assets/img/cat-mask.png) center/contain no-repeat}
+  .pc .escritorio{position:relative;isolation:isolate}
+  .pc .escritorio::before{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:-1;pointer-events:none;width:min(240px,22%);aspect-ratio:839/900;background:var(--bosque);-webkit-mask:url(../assets/img/cat-mask.png) center/contain no-repeat;mask:url(../assets/img/cat-mask.png) center/contain no-repeat}
   .pc .escritorio.max{grid-template-columns:minmax(0,1fr)}
   .pc .escritorio.max .iconos{display:none}
   .pc .ventanas .vbtn i{cursor:pointer}
